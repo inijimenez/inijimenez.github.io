@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>PlayTime - Ángel & Iñigo</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,8 @@
         body {
             background-color: #0f172a;
             color: white;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
         }
         .glass-panel {
             background: rgba(30, 41, 59, 0.7);
@@ -84,211 +86,270 @@
         .history-scroll::-webkit-scrollbar-track {
             background: transparent;
         }
+        /* Bigger touch targets for mobile */
+        .btn-touch {
+            min-height: 40px;
+            min-width: 44px;
+        }
+        /* Active press effect */
+        .btn-press:active {
+            transform: scale(0.95);
+            transition: transform 0.1s;
+        }
     </style>
 </head>
-<body class="min-h-screen pb-10">
+<body class="min-h-screen pb-6 sm:pb-10">
 
     <!-- Header -->
-    <header class="w-full p-4 glass-panel sticky top-0 z-50">
+    <header class="w-full p-3 sm:p-4 glass-panel sticky top-0 z-50">
         <div class="container mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-3">
-                <i class="fa-solid fa-gamepad text-2xl text-yellow-400"></i>
-                <h1 class="font-bold text-xl tracking-wider">PLAY<span class="text-yellow-400">TIME</span></h1>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <i class="fa-solid fa-gamepad text-xl sm:text-2xl text-yellow-400"></i>
+                <h1 class="font-bold text-lg sm:text-xl tracking-wider">PLAY<span class="text-yellow-400">TIME</span></h1>
             </div>
-            <button onclick="resetAll()" class="text-xs bg-red-500/20 hover:bg-red-500/40 text-red-400 px-3 py-1.5 rounded-lg transition-all duration-200 border border-red-500/30" title="Reiniciar todo">
+            <button onclick="resetAll()" class="btn-press text-[10px] sm:text-xs bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 sm:px-3 py-1.5 rounded-lg transition-all duration-200 border border-red-500/30 btn-touch" title="Reiniciar todo">
                 <i class="fa-solid fa-rotate-left mr-1"></i> Reset
             </button>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="container mx-auto px-4 mt-6">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <main class="container mx-auto px-2 sm:px-4 mt-4 sm:mt-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
 
             <!-- ==================== ÁNGEL PANEL ==================== -->
-            <div class="glass-panel rounded-2xl p-6 space-y-5 border-t-4 border-amber-500">
+            <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-5 border-t-4 border-amber-500">
                 <!-- Name & Balance -->
-                <div class="text-center space-y-2">
-                    <div class="flex items-center justify-center gap-3">
-                        <div class="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center text-lg font-bold text-black">Á</div>
-                        <h2 class="text-2xl font-bold">Ángel</h2>
+                <div class="text-center space-y-1 sm:space-y-2">
+                    <div class="flex items-center justify-center gap-2 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-amber-500 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-black">Á</div>
+                        <h2 class="text-lg sm:text-2xl font-bold">Ángel</h2>
                     </div>
-                    <div class="glass-card rounded-xl p-4 pulse-glow">
-                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Tiempo disponible para jugar</p>
-                        <p id="angel-balance" class="text-4xl font-extrabold time-display text-amber-400">0<sub class="text-lg font-normal text-gray-400 ml-1">min</sub></p>
+                    <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 pulse-glow">
+                        <p class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mb-1">Tiempo disponible</p>
+                        <p id="angel-balance" class="text-2xl sm:text-3xl md:text-4xl font-extrabold time-display text-amber-400">0h 00m</p>
                     </div>
                 </div>
 
                 <!-- Reading Section (Adds 2x) -->
-                <div class="glass-card rounded-xl p-4 space-y-3 border border-emerald-500/20">
-                    <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-xs text-gray-400 normal-case normal">(×2 min de juego)</span>
+                <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-emerald-500/20">
+                    <h3 class="text-[11px] sm:text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(×2 juego)</span>
                     </h3>
 
-                    <!-- Manual input -->
-                    <div class="flex gap-2">
-                        <input type="number" id="angel-reading-input" min="1" placeholder="Minutos leídos..."
-                            class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
-                            onkeydown="if(event.key==='Enter') addReading('angel')">
-                        <button onclick="addReading('angel')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> Añadir
+                    <!-- Manual input: hours + minutes -->
+                    <div class="flex gap-1.5 sm:gap-2 items-stretch">
+                        <div class="flex-1 flex gap-1 sm:gap-1.5">
+                            <div class="flex-1 relative">
+                                <input type="number" id="angel-reading-h" min="0" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') addReading('angel')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">horas</span>
+                            </div>
+                            <div class="flex-1 relative">
+                                <input type="number" id="angel-reading-m" min="0" max="59" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') addReading('angel')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">min</span>
+                            </div>
+                        </div>
+                        <button onclick="addReading('angel')" class="btn-press bg-emerald-600 hover:bg-emerald-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1 btn-touch whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Añadir</span>
                         </button>
                     </div>
+                    <!-- spacer for the labels below inputs -->
+                    <div class="h-3 sm:h-4"></div>
 
                     <!-- Stopwatch -->
-                    <div class="bg-slate-900/80 rounded-lg p-3 text-center space-y-2">
-                        <div id="angel-reading-timer" class="stopwatch-display text-2xl font-bold text-emerald-300">00:00</div>
-                        <div class="flex justify-center gap-2 flex-wrap">
-                            <button onclick="toggleReadingStopwatch('angel')" id="angel-reading-start" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-play"></i> Iniciar
+                    <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
+                        <div id="angel-reading-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-emerald-300">00:00:00</div>
+                        <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button onclick="toggleReadingStopwatch('angel')" id="angel-reading-start" class="btn-press bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>
                             </button>
-                            <button onclick="resetReadingStopwatch('angel')" class="bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            <button onclick="resetReadingStopwatch('angel')" class="btn-press bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset</span>
                             </button>
-                            <button onclick="applyReadingStopwatch('angel')" id="angel-reading-apply" class="bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-check"></i> Usar tiempo
+                            <button onclick="applyReadingStopwatch('angel')" id="angel-reading-apply" class="btn-press bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-300 border border-emerald-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Usar</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Play Section (Subtracts) -->
-                <div class="glass-card rounded-xl p-4 space-y-3 border border-red-500/20">
-                    <h3 class="text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-xs text-gray-400 normal-case normal">(descuenta del saldo)</span>
+                <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-red-500/20">
+                    <h3 class="text-[11px] sm:text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(descuenta)</span>
                     </h3>
 
-                    <!-- Manual input -->
-                    <div class="flex gap-2">
-                        <input type="number" id="angel-play-input" min="1" placeholder="Minutos jugados..."
-                            class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
-                            onkeydown="if(event.key==='Enter') subtractPlay('angel')">
-                        <button onclick="subtractPlay('angel')" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-1">
-                            <i class="fa-solid fa-minus"></i> Restar
+                    <!-- Manual input: hours + minutes -->
+                    <div class="flex gap-1.5 sm:gap-2 items-stretch">
+                        <div class="flex-1 flex gap-1 sm:gap-1.5">
+                            <div class="flex-1 relative">
+                                <input type="number" id="angel-play-h" min="0" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') subtractPlay('angel')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">horas</span>
+                            </div>
+                            <div class="flex-1 relative">
+                                <input type="number" id="angel-play-m" min="0" max="59" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') subtractPlay('angel')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">min</span>
+                            </div>
+                        </div>
+                        <button onclick="subtractPlay('angel')" class="btn-press bg-red-600 hover:bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1 btn-touch whitespace-nowrap">
+                            <i class="fa-solid fa-minus"></i> <span class="hidden sm:inline">Restar</span>
                         </button>
                     </div>
+                    <div class="h-3 sm:h-4"></div>
 
                     <!-- Stopwatch -->
-                    <div class="bg-slate-900/80 rounded-lg p-3 text-center space-y-2">
-                        <div id="angel-play-timer" class="stopwatch-display text-2xl font-bold text-red-300">00:00</div>
-                        <div class="flex justify-center gap-2 flex-wrap">
-                            <button onclick="togglePlayStopwatch('angel')" id="angel-play-start" class="bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-play"></i> Iniciar
+                    <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
+                        <div id="angel-play-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-red-300">00:00:00</div>
+                        <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button onclick="togglePlayStopwatch('angel')" id="angel-play-start" class="btn-press bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>
                             </button>
-                            <button onclick="resetPlayStopwatch('angel')" class="bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            <button onclick="resetPlayStopwatch('angel')" class="btn-press bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset</span>
                             </button>
-                            <button onclick="applyPlayStopwatch('angel')" id="angel-play-apply" class="bg-red-500/30 hover:bg-red-500/50 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-check"></i> Usar tiempo
+                            <button onclick="applyPlayStopwatch('angel')" id="angel-play-apply" class="btn-press bg-red-500/30 hover:bg-red-500/50 text-red-300 border border-red-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Usar</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- History -->
-                <div class="space-y-2">
-                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                <div class="space-y-1.5 sm:space-y-2">
+                    <h3 class="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left"></i> Historial
-                        <button onclick="clearHistory('angel')" class="text-[10px] text-gray-500 hover:text-red-400 transition-colors ml-auto">
+                        <button onclick="clearHistory('angel')" class="text-[9px] sm:text-[10px] text-gray-500 hover:text-red-400 transition-colors ml-auto btn-press">
                             <i class="fa-solid fa-trash-can"></i> limpiar
                         </button>
                     </h3>
-                    <div id="angel-history" class="history-scroll max-h-36 overflow-y-auto space-y-1">
-                        <p class="text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>
+                    <div id="angel-history" class="history-scroll max-h-28 sm:max-h-36 overflow-y-auto space-y-1">
+                        <p class="text-[10px] sm:text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>
                     </div>
                 </div>
             </div>
 
             <!-- ==================== IÑIGO PANEL ==================== -->
-            <div class="glass-panel rounded-2xl p-6 space-y-5 border-t-4 border-blue-500">
+            <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-5 border-t-4 border-blue-500">
                 <!-- Name & Balance -->
-                <div class="text-center space-y-2">
-                    <div class="flex items-center justify-center gap-3">
-                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-lg font-bold text-white">I</div>
-                        <h2 class="text-2xl font-bold">Iñigo</h2>
+                <div class="text-center space-y-1 sm:space-y-2">
+                    <div class="flex items-center justify-center gap-2 sm:gap-3">
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-white">I</div>
+                        <h2 class="text-lg sm:text-2xl font-bold">Iñigo</h2>
                     </div>
-                    <div class="glass-card rounded-xl p-4 pulse-glow">
-                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Tiempo disponible para jugar</p>
-                        <p id="inigo-balance" class="text-4xl font-extrabold time-display text-blue-400">0<sub class="text-lg font-normal text-gray-400 ml-1">min</sub></p>
+                    <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 pulse-glow">
+                        <p class="text-[10px] sm:text-xs text-gray-400 uppercase tracking-wider mb-1">Tiempo disponible</p>
+                        <p id="inigo-balance" class="text-2xl sm:text-3xl md:text-4xl font-extrabold time-display text-blue-400">0h 00m</p>
                     </div>
                 </div>
 
                 <!-- Reading Section (Adds 2x) -->
-                <div class="glass-card rounded-xl p-4 space-y-3 border border-emerald-500/20">
-                    <h3 class="text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-xs text-gray-400 normal-case normal">(×2 min de juego)</span>
+                <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-emerald-500/20">
+                    <h3 class="text-[11px] sm:text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(×2 juego)</span>
                     </h3>
 
-                    <!-- Manual input -->
-                    <div class="flex gap-2">
-                        <input type="number" id="inigo-reading-input" min="1" placeholder="Minutos leídos..."
-                            class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
-                            onkeydown="if(event.key==='Enter') addReading('inigo')">
-                        <button onclick="addReading('inigo')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-1">
-                            <i class="fa-solid fa-plus"></i> Añadir
+                    <!-- Manual input: hours + minutes -->
+                    <div class="flex gap-1.5 sm:gap-2 items-stretch">
+                        <div class="flex-1 flex gap-1 sm:gap-1.5">
+                            <div class="flex-1 relative">
+                                <input type="number" id="inigo-reading-h" min="0" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') addReading('inigo')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">horas</span>
+                            </div>
+                            <div class="flex-1 relative">
+                                <input type="number" id="inigo-reading-m" min="0" max="59" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') addReading('inigo')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">min</span>
+                            </div>
+                        </div>
+                        <button onclick="addReading('inigo')" class="btn-press bg-emerald-600 hover:bg-emerald-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1 btn-touch whitespace-nowrap">
+                            <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Añadir</span>
                         </button>
                     </div>
+                    <div class="h-3 sm:h-4"></div>
 
                     <!-- Stopwatch -->
-                    <div class="bg-slate-900/80 rounded-lg p-3 text-center space-y-2">
-                        <div id="inigo-reading-timer" class="stopwatch-display text-2xl font-bold text-emerald-300">00:00</div>
-                        <div class="flex justify-center gap-2 flex-wrap">
-                            <button onclick="toggleReadingStopwatch('inigo')" id="inigo-reading-start" class="bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-play"></i> Iniciar
+                    <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
+                        <div id="inigo-reading-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-emerald-300">00:00:00</div>
+                        <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button onclick="toggleReadingStopwatch('inigo')" id="inigo-reading-start" class="btn-press bg-emerald-600/30 hover:bg-emerald-600/50 text-emerald-300 border border-emerald-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>
                             </button>
-                            <button onclick="resetReadingStopwatch('inigo')" class="bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            <button onclick="resetReadingStopwatch('inigo')" class="btn-press bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset</span>
                             </button>
-                            <button onclick="applyReadingStopwatch('inigo')" id="inigo-reading-apply" class="bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-300 border border-emerald-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-check"></i> Usar tiempo
+                            <button onclick="applyReadingStopwatch('inigo')" id="inigo-reading-apply" class="btn-press bg-emerald-500/30 hover:bg-emerald-500/50 text-emerald-300 border border-emerald-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Usar</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- Play Section (Subtracts) -->
-                <div class="glass-card rounded-xl p-4 space-y-3 border border-red-500/20">
-                    <h3 class="text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-xs text-gray-400 normal-case normal">(descuenta del saldo)</span>
+                <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-red-500/20">
+                    <h3 class="text-[11px] sm:text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
+                        <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(descuenta)</span>
                     </h3>
 
-                    <!-- Manual input -->
-                    <div class="flex gap-2">
-                        <input type="number" id="inigo-play-input" min="1" placeholder="Minutos jugados..."
-                            class="flex-1 bg-slate-800 border border-slate-600 rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
-                            onkeydown="if(event.key==='Enter') subtractPlay('inigo')">
-                        <button onclick="subtractPlay('inigo')" class="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all duration-200 flex items-center gap-1">
-                            <i class="fa-solid fa-minus"></i> Restar
+                    <!-- Manual input: hours + minutes -->
+                    <div class="flex gap-1.5 sm:gap-2 items-stretch">
+                        <div class="flex-1 flex gap-1 sm:gap-1.5">
+                            <div class="flex-1 relative">
+                                <input type="number" id="inigo-play-h" min="0" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') subtractPlay('inigo')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">horas</span>
+                            </div>
+                            <div class="flex-1 relative">
+                                <input type="number" id="inigo-play-m" min="0" max="59" placeholder="0" value="0"
+                                    class="w-full bg-slate-800 border border-slate-600 rounded-lg px-2 sm:px-3 py-2 text-white text-sm text-center focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500/50 transition-all"
+                                    onkeydown="if(event.key==='Enter') subtractPlay('inigo')">
+                                <span class="text-[9px] sm:text-[10px] text-gray-500 absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap">min</span>
+                            </div>
+                        </div>
+                        <button onclick="subtractPlay('inigo')" class="btn-press bg-red-600 hover:bg-red-500 text-white px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 flex items-center gap-1 btn-touch whitespace-nowrap">
+                            <i class="fa-solid fa-minus"></i> <span class="hidden sm:inline">Restar</span>
                         </button>
                     </div>
+                    <div class="h-3 sm:h-4"></div>
 
                     <!-- Stopwatch -->
-                    <div class="bg-slate-900/80 rounded-lg p-3 text-center space-y-2">
-                        <div id="inigo-play-timer" class="stopwatch-display text-2xl font-bold text-red-300">00:00</div>
-                        <div class="flex justify-center gap-2 flex-wrap">
-                            <button onclick="togglePlayStopwatch('inigo')" id="inigo-play-start" class="bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-play"></i> Iniciar
+                    <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
+                        <div id="inigo-play-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-red-300">00:00:00</div>
+                        <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
+                            <button onclick="togglePlayStopwatch('inigo')" id="inigo-play-start" class="btn-press bg-red-600/30 hover:bg-red-600/50 text-red-300 border border-red-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>
                             </button>
-                            <button onclick="resetPlayStopwatch('inigo')" class="bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-rotate-left"></i> Reset
+                            <button onclick="resetPlayStopwatch('inigo')" class="btn-press bg-slate-700/50 hover:bg-slate-700 text-gray-300 border border-slate-600 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-rotate-left"></i> <span class="hidden sm:inline">Reset</span>
                             </button>
-                            <button onclick="applyPlayStopwatch('inigo')" id="inigo-play-apply" class="bg-red-500/30 hover:bg-red-500/50 text-red-300 border border-red-500/40 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200">
-                                <i class="fa-solid fa-check"></i> Usar tiempo
+                            <button onclick="applyPlayStopwatch('inigo')" id="inigo-play-apply" class="btn-press bg-red-500/30 hover:bg-red-500/50 text-red-300 border border-red-500/40 px-2 sm:px-3 py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-200 btn-touch">
+                                <i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Usar</span>
                             </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- History -->
-                <div class="space-y-2">
-                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
+                <div class="space-y-1.5 sm:space-y-2">
+                    <h3 class="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left"></i> Historial
-                        <button onclick="clearHistory('inigo')" class="text-[10px] text-gray-500 hover:text-red-400 transition-colors ml-auto">
+                        <button onclick="clearHistory('inigo')" class="text-[9px] sm:text-[10px] text-gray-500 hover:text-red-400 transition-colors ml-auto btn-press">
                             <i class="fa-solid fa-trash-can"></i> limpiar
                         </button>
                     </h3>
-                    <div id="inigo-history" class="history-scroll max-h-36 overflow-y-auto space-y-1">
-                        <p class="text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>
+                    <div id="inigo-history" class="history-scroll max-h-28 sm:max-h-36 overflow-y-auto space-y-1">
+                        <p class="text-[10px] sm:text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>
                     </div>
                 </div>
             </div>
@@ -296,14 +357,30 @@
         </div>
 
         <!-- Toast notification -->
-        <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
-            <div class="glass-card rounded-lg px-4 py-2 text-sm font-medium text-center whitespace-nowrap"></div>
+        <div id="toast" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none transition-all duration-300 opacity-0 translate-y-4 max-w-[90vw]">
+            <div class="glass-card rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-center whitespace-nowrap"></div>
         </div>
     </main>
 
     <script>
+        // ============ HELPERS ============
+        function formatHm(totalMinutes) {
+            const sign = totalMinutes < 0 ? '-' : '';
+            const abs = Math.abs(totalMinutes);
+            const h = Math.floor(abs / 60);
+            const m = abs % 60;
+            return `${sign}${h}h ${String(m).padStart(2, '0')}m`;
+        }
+
+        function formatStopwatch(totalSeconds) {
+            const h = Math.floor(totalSeconds / 3600);
+            const m = Math.floor((totalSeconds % 3600) / 60);
+            const s = totalSeconds % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
         // ============ DATA MODEL ============
-        const STORAGE_KEY = 'playtime_data';
+        const STORAGE_KEY = 'playtime_data_v2';
 
         function loadData() {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -339,9 +416,9 @@
             const el = document.getElementById(`${person}-balance`);
             const balance = data[person].balance;
             const colorClass = person === 'angel' ? 'text-amber-400' : 'text-blue-400';
-            const sign = balance >= 0 ? '' : '-';
-            el.innerHTML = `${sign}${Math.abs(balance)}<sub class="text-lg font-normal text-gray-400 ml-1">min</sub>`;
-            el.className = `text-4xl font-extrabold time-display ${colorClass}`;
+            const fontSizeClass = 'text-2xl sm:text-3xl md:text-4xl font-extrabold time-display';
+            el.textContent = formatHm(balance);
+            el.className = `${fontSizeClass} ${colorClass}`;
         }
 
         function updateHistory(person) {
@@ -349,33 +426,34 @@
             const history = data[person].history;
 
             if (history.length === 0) {
-                container.innerHTML = '<p class="text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>';
+                container.innerHTML = '<p class="text-[10px] sm:text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>';
                 return;
             }
 
             // Show last 50 entries, newest first
             const recent = [...history].reverse().slice(0, 50);
-            container.innerHTML = recent.map((entry, i) => {
+            container.innerHTML = recent.map((entry) => {
                 const isReading = entry.type === 'reading';
-                const icon = isReading ? '<i class="fa-solid fa-book-open text-emerald-400"></i>' : '<i class="fa-solid fa-gamepad text-red-400"></i>';
+                const icon = isReading
+                    ? '<i class="fa-solid fa-book-open text-emerald-400 text-xs"></i>'
+                    : '<i class="fa-solid fa-gamepad text-red-400 text-xs"></i>';
                 const action = isReading ? 'Lectura' : 'Juego';
-                const minutes = isReading ? entry.readingMinutes : entry.playMinutes;
                 const effect = isReading
-                    ? `<span class="text-emerald-400">+${entry.playMinutesAdded} min juego</span>`
-                    : `<span class="text-red-400">-${entry.playMinutes} min</span>`;
+                    ? `<span class="text-emerald-400 font-semibold">+${formatHm(entry.playMinutesAdded)}</span>`
+                    : `<span class="text-red-400 font-semibold">-${formatHm(entry.playMinutes)}</span>`;
                 const note = isReading
-                    ? `<span class="text-gray-500">(${entry.readingMinutes} min lectura × 2)</span>`
+                    ? `<span class="text-gray-500 ml-1">(${formatHm(entry.readingMinutes)} lect ×2)</span>`
                     : '';
                 const time = new Date(entry.timestamp).toLocaleString('es-ES', {
                     day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit'
                 });
                 return `
-                    <div class="slide-in flex items-center justify-between gap-2 bg-slate-800/40 rounded-lg px-3 py-1.5 text-xs">
-                        <span class="text-gray-500 w-12">${time}</span>
-                        <span>${icon}</span>
-                        <span class="text-gray-300">${action}</span>
-                        <span class="ml-auto font-semibold">${effect}</span>
-                        <span class="text-gray-500">${note}</span>
+                    <div class="slide-in flex items-center gap-1 sm:gap-2 bg-slate-800/40 rounded-lg px-2 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-xs flex-wrap">
+                        <span class="text-gray-500 shrink-0">${time}</span>
+                        <span class="shrink-0">${icon}</span>
+                        <span class="text-gray-300 hidden sm:inline">${action}</span>
+                        <span class="ml-auto">${effect}</span>
+                        ${note}
                     </div>
                 `;
             }).join('');
@@ -384,10 +462,7 @@
         function updateStopwatchDisplay(person, type) {
             const sw = stopwatches[person][type];
             const el = document.getElementById(`${person}-${type}-timer`);
-            const totalSec = sw.seconds;
-            const min = Math.floor(totalSec / 60);
-            const sec = totalSec % 60;
-            el.textContent = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+            el.textContent = formatStopwatch(sw.seconds);
         }
 
         function updateAll() {
@@ -399,94 +474,101 @@
         }
 
         // ============ STOPWATCH CONTROLS ============
+        function startStopwatch(person, type) {
+            const sw = stopwatches[person][type];
+            sw.running = true;
+            sw.interval = setInterval(() => {
+                sw.seconds++;
+                updateStopwatchDisplay(person, type);
+            }, 1000);
+        }
+
+        function stopStopwatch(person, type) {
+            const sw = stopwatches[person][type];
+            clearInterval(sw.interval);
+            sw.running = false;
+        }
+
+        function resetStopwatch(person, type) {
+            const sw = stopwatches[person][type];
+            clearInterval(sw.interval);
+            sw.running = false;
+            sw.seconds = 0;
+            updateStopwatchDisplay(person, type);
+            const btn = document.getElementById(`${person}-${type}-start`);
+            const colorClass = type === 'reading' ? 'emerald' : 'red';
+            btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
+            btn.className = btn.className
+                .replace(new RegExp(`bg-${colorClass}-700\\/50`, 'g'), `bg-${colorClass}-600/30`)
+                .replace('text-white', `text-${colorClass}-300`);
+        }
+
         function toggleReadingStopwatch(person) {
             const sw = stopwatches[person].reading;
             const btn = document.getElementById(`${person}-reading-start`);
+            const colorClass = 'emerald';
             if (sw.running) {
-                // Stop
-                clearInterval(sw.interval);
-                sw.running = false;
-                btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
-                btn.className = btn.className.replace('bg-emerald-700/50', 'bg-emerald-600/30').replace('text-white', 'text-emerald-300');
+                stopStopwatch(person, 'reading');
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
+                btn.className = btn.className
+                    .replace(`bg-${colorClass}-700/50`, `bg-${colorClass}-600/30`)
+                    .replace('text-white', `text-${colorClass}-300`);
             } else {
-                // Start
-                sw.running = true;
-                sw.interval = setInterval(() => {
-                    sw.seconds++;
-                    updateStopwatchDisplay(person, 'reading');
-                }, 1000);
-                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar';
-                btn.className = btn.className.replace('bg-emerald-600/30', 'bg-emerald-700/50').replace('text-emerald-300', 'text-white');
+                startStopwatch(person, 'reading');
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>`;
+                btn.className = btn.className
+                    .replace(`bg-${colorClass}-600/30`, `bg-${colorClass}-700/50`)
+                    .replace(`text-${colorClass}-300`, 'text-white');
             }
         }
 
         function resetReadingStopwatch(person) {
-            const sw = stopwatches[person].reading;
-            clearInterval(sw.interval);
-            sw.running = false;
-            sw.seconds = 0;
-            updateStopwatchDisplay(person, 'reading');
-            const btn = document.getElementById(`${person}-reading-start`);
-            btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
-            btn.className = btn.className.replace('bg-emerald-700/50', 'bg-emerald-600/30').replace('text-white', 'text-emerald-300');
+            resetStopwatch(person, 'reading');
         }
 
         function applyReadingStopwatch(person) {
             const sw = stopwatches[person].reading;
-            const totalSec = sw.seconds;
-            if (totalSec === 0) {
-                showToast('El cronómetro está en 00:00', 'warning');
+            if (sw.seconds === 0) {
+                showToast('El cronómetro está en 00:00:00', 'warning');
                 return;
             }
-            // Convert seconds to minutes, round up to nearest minute
-            const minutes = Math.ceil(totalSec / 60);
+            const minutes = Math.ceil(sw.seconds / 60);
             addReadingMinutes(person, minutes);
-            resetReadingStopwatch(person);
+            resetStopwatch(person, 'reading');
         }
 
         function togglePlayStopwatch(person) {
             const sw = stopwatches[person].play;
             const btn = document.getElementById(`${person}-play-start`);
+            const colorClass = 'red';
             if (sw.running) {
-                // Stop
-                clearInterval(sw.interval);
-                sw.running = false;
-                btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
-                btn.className = btn.className.replace('bg-red-700/50', 'bg-red-600/30').replace('text-white', 'text-red-300');
+                stopStopwatch(person, 'play');
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
+                btn.className = btn.className
+                    .replace(`bg-${colorClass}-700/50`, `bg-${colorClass}-600/30`)
+                    .replace('text-white', `text-${colorClass}-300`);
             } else {
-                // Start
-                sw.running = true;
-                sw.interval = setInterval(() => {
-                    sw.seconds++;
-                    updateStopwatchDisplay(person, 'play');
-                }, 1000);
-                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pausar';
-                btn.className = btn.className.replace('bg-red-600/30', 'bg-red-700/50').replace('text-red-300', 'text-white');
+                startStopwatch(person, 'play');
+                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>`;
+                btn.className = btn.className
+                    .replace(`bg-${colorClass}-600/30`, `bg-${colorClass}-700/50`)
+                    .replace(`text-${colorClass}-300`, 'text-white');
             }
         }
 
         function resetPlayStopwatch(person) {
-            const sw = stopwatches[person].play;
-            clearInterval(sw.interval);
-            sw.running = false;
-            sw.seconds = 0;
-            updateStopwatchDisplay(person, 'play');
-            const btn = document.getElementById(`${person}-play-start`);
-            btn.innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
-            btn.className = btn.className.replace('bg-red-700/50', 'bg-red-600/30').replace('text-white', 'text-red-300');
+            resetStopwatch(person, 'play');
         }
 
         function applyPlayStopwatch(person) {
             const sw = stopwatches[person].play;
-            const totalSec = sw.seconds;
-            if (totalSec === 0) {
-                showToast('El cronómetro está en 00:00', 'warning');
+            if (sw.seconds === 0) {
+                showToast('El cronómetro está en 00:00:00', 'warning');
                 return;
             }
-            // Convert seconds to minutes, round up to nearest minute
-            const minutes = Math.ceil(totalSec / 60);
+            const minutes = Math.ceil(sw.seconds / 60);
             subtractPlayMinutes(person, minutes);
-            resetPlayStopwatch(person);
+            resetStopwatch(person, 'play');
         }
 
         // ============ TIME OPERATIONS ============
@@ -502,19 +584,23 @@
             });
             updateAll();
             const name = person === 'angel' ? 'Ángel' : 'Iñigo';
-            showToast(`${name}: +${playMinutesAdded} min juego (${readingMinutes} min lectura × 2)`, 'reading');
+            showToast(`${name}: +${formatHm(playMinutesAdded)} juego (${formatHm(readingMinutes)} lectura ×2)`, 'reading');
         }
 
         function addReading(person) {
-            const input = document.getElementById(`${person}-reading-input`);
-            const minutes = parseInt(input.value, 10);
-            if (!minutes || minutes <= 0) {
-                showToast('Introduce un número válido de minutos', 'warning');
+            const hInput = document.getElementById(`${person}-reading-h`);
+            const mInput = document.getElementById(`${person}-reading-m`);
+            const hours = parseInt(hInput.value, 10) || 0;
+            const mins = parseInt(mInput.value, 10) || 0;
+            const totalMinutes = hours * 60 + mins;
+            if (totalMinutes <= 0) {
+                showToast('Introduce horas o minutos', 'warning');
                 return;
             }
-            addReadingMinutes(person, minutes);
-            input.value = '';
-            input.focus();
+            addReadingMinutes(person, totalMinutes);
+            hInput.value = '0';
+            mInput.value = '0';
+            hInput.focus();
         }
 
         function subtractPlayMinutes(person, playMinutes) {
@@ -527,19 +613,23 @@
             });
             updateAll();
             const name = person === 'angel' ? 'Ángel' : 'Iñigo';
-            showToast(`${name}: -${playMinutes} min de juego`, 'play');
+            showToast(`${name}: -${formatHm(playMinutes)} de juego`, 'play');
         }
 
         function subtractPlay(person) {
-            const input = document.getElementById(`${person}-play-input`);
-            const minutes = parseInt(input.value, 10);
-            if (!minutes || minutes <= 0) {
-                showToast('Introduce un número válido de minutos', 'warning');
+            const hInput = document.getElementById(`${person}-play-h`);
+            const mInput = document.getElementById(`${person}-play-m`);
+            const hours = parseInt(hInput.value, 10) || 0;
+            const mins = parseInt(mInput.value, 10) || 0;
+            const totalMinutes = hours * 60 + mins;
+            if (totalMinutes <= 0) {
+                showToast('Introduce horas o minutos', 'warning');
                 return;
             }
-            subtractPlayMinutes(person, minutes);
-            input.value = '';
-            input.focus();
+            subtractPlayMinutes(person, totalMinutes);
+            hInput.value = '0';
+            mInput.value = '0';
+            hInput.focus();
         }
 
         // ============ HISTORY ============
@@ -566,7 +656,12 @@
                     stopwatches[p][t].running = false;
                     stopwatches[p][t].seconds = 0;
                     updateStopwatchDisplay(p, t);
-                    document.getElementById(`${p}-${t}-start`).innerHTML = '<i class="fa-solid fa-play"></i> Iniciar';
+                    document.getElementById(`${p}-${t}-start`).innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
+                    const colorClass = t === 'reading' ? 'emerald' : 'red';
+                    const btn = document.getElementById(`${p}-${t}-start`);
+                    btn.className = btn.className
+                        .replace(new RegExp(`bg-${colorClass}-700\\\\/50`, 'g'), `bg-${colorClass}-600/30`)
+                        .replace('text-white', `text-${colorClass}-300`);
                 });
             });
             updateAll();
@@ -585,7 +680,7 @@
                 play: 'border-red-500 text-red-200',
                 warning: 'border-yellow-500 text-yellow-200'
             };
-            inner.className = `glass-card rounded-lg px-4 py-2 text-sm font-medium text-center whitespace-nowrap border ${colors[type] || colors.warning}`;
+            inner.className = `glass-card rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-center whitespace-nowrap border ${colors[type] || colors.warning}`;
 
             clearTimeout(toastTimeout);
             toast.classList.remove('opacity-0', 'translate-y-4');
