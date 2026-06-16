@@ -7,6 +7,15 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
+    </script>
+
     <script>
         tailwind.config = {
             theme: {
@@ -66,7 +75,6 @@
             from { opacity: 0; transform: translateY(-8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        /* Hide number input spinners */
         input[type="number"]::-webkit-outer-spin-button,
         input[type="number"]::-webkit-inner-spin-button {
             -webkit-appearance: none;
@@ -75,7 +83,6 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
-        /* Custom scrollbar for history */
         .history-scroll::-webkit-scrollbar {
             width: 4px;
         }
@@ -86,15 +93,28 @@
         .history-scroll::-webkit-scrollbar-track {
             background: transparent;
         }
-        /* Bigger touch targets for mobile */
         .btn-touch {
             min-height: 40px;
             min-width: 44px;
         }
-        /* Active press effect */
         .btn-press:active {
             transform: scale(0.95);
             transition: transform 0.1s;
+        }
+        /* Sync indicator */
+        .sync-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            transition: background 0.3s;
+        }
+        .sync-dot.synced { background: #10b981; }
+        .sync-dot.syncing { background: #f59e0b; animation: pulse 0.8s infinite; }
+        .sync-dot.offline { background: #ef4444; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
         }
     </style>
 </head>
@@ -106,6 +126,7 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 <i class="fa-solid fa-gamepad text-xl sm:text-2xl text-yellow-400"></i>
                 <h1 class="font-bold text-lg sm:text-xl tracking-wider">PLAY<span class="text-yellow-400">TIME</span></h1>
+                <span id="sync-indicator" class="sync-dot offline" title="Sin conexión al servidor"></span>
             </div>
             <button onclick="resetAll()" class="btn-press text-[10px] sm:text-xs bg-red-500/20 hover:bg-red-500/40 text-red-400 px-2 sm:px-3 py-1.5 rounded-lg transition-all duration-200 border border-red-500/30 btn-touch" title="Reiniciar todo">
                 <i class="fa-solid fa-rotate-left mr-1"></i> Reset
@@ -119,7 +140,6 @@
 
             <!-- ==================== ÁNGEL PANEL ==================== -->
             <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-5 border-t-4 border-amber-500">
-                <!-- Name & Balance -->
                 <div class="text-center space-y-1 sm:space-y-2">
                     <div class="flex items-center justify-center gap-2 sm:gap-3">
                         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-amber-500 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-black">Á</div>
@@ -131,13 +151,10 @@
                     </div>
                 </div>
 
-                <!-- Reading Section (Adds 2x) -->
                 <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-emerald-500/20">
                     <h3 class="text-[11px] sm:text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                         <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(×2 juego)</span>
                     </h3>
-
-                    <!-- Manual input: hours + minutes -->
                     <div class="flex gap-1.5 sm:gap-2 items-stretch">
                         <div class="flex-1 flex gap-1 sm:gap-1.5">
                             <div class="flex-1 relative">
@@ -157,10 +174,7 @@
                             <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">Añadir</span>
                         </button>
                     </div>
-                    <!-- spacer for the labels below inputs -->
                     <div class="h-3 sm:h-4"></div>
-
-                    <!-- Stopwatch -->
                     <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
                         <div id="angel-reading-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-emerald-300">00:00:00</div>
                         <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
@@ -177,13 +191,10 @@
                     </div>
                 </div>
 
-                <!-- Play Section (Subtracts) -->
                 <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-red-500/20">
                     <h3 class="text-[11px] sm:text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                         <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(descuenta)</span>
                     </h3>
-
-                    <!-- Manual input: hours + minutes -->
                     <div class="flex gap-1.5 sm:gap-2 items-stretch">
                         <div class="flex-1 flex gap-1 sm:gap-1.5">
                             <div class="flex-1 relative">
@@ -204,8 +215,6 @@
                         </button>
                     </div>
                     <div class="h-3 sm:h-4"></div>
-
-                    <!-- Stopwatch -->
                     <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
                         <div id="angel-play-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-red-300">00:00:00</div>
                         <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
@@ -222,7 +231,6 @@
                     </div>
                 </div>
 
-                <!-- History -->
                 <div class="space-y-1.5 sm:space-y-2">
                     <h3 class="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left"></i> Historial
@@ -238,7 +246,6 @@
 
             <!-- ==================== IÑIGO PANEL ==================== -->
             <div class="glass-panel rounded-xl sm:rounded-2xl p-3 sm:p-4 md:p-6 space-y-3 sm:space-y-5 border-t-4 border-blue-500">
-                <!-- Name & Balance -->
                 <div class="text-center space-y-1 sm:space-y-2">
                     <div class="flex items-center justify-center gap-2 sm:gap-3">
                         <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-500 rounded-full flex items-center justify-center text-base sm:text-lg font-bold text-white">I</div>
@@ -250,13 +257,10 @@
                     </div>
                 </div>
 
-                <!-- Reading Section (Adds 2x) -->
                 <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-emerald-500/20">
                     <h3 class="text-[11px] sm:text-sm font-semibold text-emerald-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                         <i class="fa-solid fa-book-open"></i> Añadir Lectura <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(×2 juego)</span>
                     </h3>
-
-                    <!-- Manual input: hours + minutes -->
                     <div class="flex gap-1.5 sm:gap-2 items-stretch">
                         <div class="flex-1 flex gap-1 sm:gap-1.5">
                             <div class="flex-1 relative">
@@ -277,8 +281,6 @@
                         </button>
                     </div>
                     <div class="h-3 sm:h-4"></div>
-
-                    <!-- Stopwatch -->
                     <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
                         <div id="inigo-reading-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-emerald-300">00:00:00</div>
                         <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
@@ -295,13 +297,10 @@
                     </div>
                 </div>
 
-                <!-- Play Section (Subtracts) -->
                 <div class="glass-card rounded-lg sm:rounded-xl p-3 sm:p-4 space-y-2 sm:space-y-3 border border-red-500/20">
                     <h3 class="text-[11px] sm:text-sm font-semibold text-red-400 uppercase tracking-wider flex items-center gap-1 sm:gap-2">
                         <i class="fa-solid fa-gamepad"></i> Restar Juego <span class="text-[9px] sm:text-xs text-gray-400 normal-case normal">(descuenta)</span>
                     </h3>
-
-                    <!-- Manual input: hours + minutes -->
                     <div class="flex gap-1.5 sm:gap-2 items-stretch">
                         <div class="flex-1 flex gap-1 sm:gap-1.5">
                             <div class="flex-1 relative">
@@ -322,8 +321,6 @@
                         </button>
                     </div>
                     <div class="h-3 sm:h-4"></div>
-
-                    <!-- Stopwatch -->
                     <div class="bg-slate-900/80 rounded-lg p-2 sm:p-3 text-center space-y-2">
                         <div id="inigo-play-timer" class="stopwatch-display text-xl sm:text-2xl font-bold text-red-300">00:00:00</div>
                         <div class="flex justify-center gap-1.5 sm:gap-2 flex-wrap">
@@ -340,7 +337,6 @@
                     </div>
                 </div>
 
-                <!-- History -->
                 <div class="space-y-1.5 sm:space-y-2">
                     <h3 class="text-[10px] sm:text-xs font-semibold text-gray-400 uppercase tracking-wider flex items-center gap-2">
                         <i class="fa-solid fa-clock-rotate-left"></i> Historial
@@ -363,6 +359,62 @@
     </main>
 
     <script>
+        // ============ FIREBASE CONFIG ============
+        // 🔧 Reemplaza esto con los datos de tu proyecto Firebase
+        // Ve a https://console.firebase.google.com/ → tu proyecto → Configuración del proyecto → Añadir app web
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD-PLACEHOLDER",
+            authDomain: "TU-PROYECTO.firebaseapp.com",
+            databaseURL: "https://TU-PROYECTO-default-rtdb.firebaseio.com",
+            projectId: "TU-PROYECTO",
+            storageBucket: "TU-PROYECTO.appspot.com",
+            messagingSenderId: "000000000000",
+            appId: "1:000000000000:web:xxxxxxxxxxxxxxxxxxxx"
+        };
+
+        let firebaseReady = false;
+        let db = null;
+        const DB_PATH = '/playtime_data';
+
+        // Init Firebase (non-blocking — if it fails, we fall back to localStorage only)
+        async function initFirebase() {
+            try {
+                if (typeof firebase === 'undefined') {
+                    console.warn('Firebase SDK no cargado. Usando solo almacenamiento local.');
+                    return;
+                }
+                if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.includes('PLACEHOLDER')) {
+                    console.warn('Firebase no configurado. Usando solo almacenamiento local.');
+                    return;
+                }
+
+                firebase.initializeApp(FIREBASE_CONFIG);
+                db = firebase.database();
+
+                // Sign in anonymously
+                await firebase.auth().signInAnonymally();
+                firebaseReady = true;
+                setSyncStatus('synced');
+
+                // Listen for auth state changes
+                firebase.auth().onAuthStateChanged((user) => {
+                    if (user) {
+                        firebaseReady = true;
+                        setSyncStatus('synced');
+                    } else {
+                        firebaseReady = false;
+                        setSyncStatus('offline');
+                    }
+                });
+
+                console.log('Firebase conectado');
+            } catch (e) {
+                console.warn('Firebase init error:', e.message);
+                firebaseReady = false;
+                setSyncStatus('offline');
+            }
+        }
+
         // ============ HELPERS ============
         function formatHm(totalMinutes) {
             const sign = totalMinutes < 0 ? '-' : '';
@@ -379,13 +431,22 @@
             return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         }
 
-        // ============ DATA MODEL ============
-        const STORAGE_KEY = 'playtime_data_v2';
+        function setSyncStatus(status) {
+            const dot = document.getElementById('sync-indicator');
+            if (!dot) return;
+            dot.className = 'sync-dot ' + status;
+            dot.title = status === 'synced' ? 'Sincronizado con el servidor'
+                       : status === 'syncing' ? 'Sincronizando...'
+                       : 'Sin conexión — datos solo locales';
+        }
 
-        function loadData() {
+        // ============ DATA MODEL ============
+        const STORAGE_KEY = 'playtime_local';
+
+        function loadLocalData() {
             const raw = localStorage.getItem(STORAGE_KEY);
             if (raw) {
-                try { return JSON.parse(raw); } catch (e) { /* corrupted, reset */ }
+                try { return JSON.parse(raw); } catch (e) { /* corrupted */ }
             }
             return {
                 angel: { balance: 0, history: [] },
@@ -393,11 +454,80 @@
             };
         }
 
-        function saveData(data) {
+        function saveLocalData(data) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         }
 
-        let data = loadData();
+        let data = loadLocalData();
+
+        // Push data to Firebase
+        async function pushToServer() {
+            if (!firebaseReady || !db) return;
+            try {
+                setSyncStatus('syncing');
+                // Store only balances + history (not stopwatch state)
+                const serverData = {
+                    angel: {
+                        balance: data.angel.balance,
+                        history: data.angel.history,
+                        updatedAt: firebase.database.ServerValue.TIMESTAMP
+                    },
+                    inigo: {
+                        balance: data.inigo.balance,
+                        history: data.inigo.history,
+                        updatedAt: firebase.database.ServerValue.TIMESTAMP
+                    }
+                };
+                await db.ref(DB_PATH).set(serverData);
+                setSyncStatus('synced');
+            } catch (e) {
+                console.warn('Error al sincronizar con servidor:', e.message);
+                setSyncStatus('offline');
+            }
+        }
+
+        // Pull data from Firebase (called on startup)
+        async function pullFromServer() {
+            if (!firebaseReady || !db) return null;
+            try {
+                setSyncStatus('syncing');
+                const snap = await db.ref(DB_PATH).once('value');
+                const serverData = snap.val();
+                setSyncStatus('synced');
+                return serverData;
+            } catch (e) {
+                console.warn('Error al leer del servidor:', e.message);
+                setSyncStatus('offline');
+                return null;
+            }
+        }
+
+        // Merge: server data wins over local if both have timestamps
+        function mergeData(local, server) {
+            if (!server) return local;
+
+            function pickNewest(personKey) {
+                const localPerson = local[personKey] || { balance: 0, history: [] };
+                const serverPerson = server[personKey] || { balance: 0, history: [] };
+
+                // If server has more history entries, use server
+                if (serverPerson.history && serverPerson.history.length >= (localPerson.history || []).length) {
+                    return serverPerson;
+                }
+                // If local has more, keep local
+                if (localPerson.history && localPerson.history.length > (serverPerson.history || []).length) {
+                    return localPerson;
+                }
+                // Same length — use the one with higher balance as it's more likely current
+                // (actually just use server as it's the shared source of truth)
+                return serverPerson;
+            }
+
+            return {
+                angel: pickNewest('angel'),
+                inigo: pickNewest('inigo')
+            };
+        }
 
         // ============ STOPWATCH STATE ============
         const stopwatches = {
@@ -425,12 +555,11 @@
             const container = document.getElementById(`${person}-history`);
             const history = data[person].history;
 
-            if (history.length === 0) {
+            if (!history || history.length === 0) {
                 container.innerHTML = '<p class="text-[10px] sm:text-xs text-gray-500 italic text-center py-2">Sin movimientos</p>';
                 return;
             }
 
-            // Show last 50 entries, newest first
             const recent = [...history].reverse().slice(0, 50);
             container.innerHTML = recent.map((entry) => {
                 const isReading = entry.type === 'reading';
@@ -470,7 +599,8 @@
             updateBalance('inigo');
             updateHistory('angel');
             updateHistory('inigo');
-            saveData(data);
+            saveLocalData(data);
+            pushToServer();
         }
 
         // ============ STOPWATCH CONTROLS ============
@@ -496,10 +626,10 @@
             sw.seconds = 0;
             updateStopwatchDisplay(person, type);
             const btn = document.getElementById(`${person}-${type}-start`);
+            btn.innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
             const colorClass = type === 'reading' ? 'emerald' : 'red';
-            btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
             btn.className = btn.className
-                .replace(new RegExp(`bg-${colorClass}-700\\/50`, 'g'), `bg-${colorClass}-600/30`)
+                .replace(new RegExp(`bg-${colorClass}-700\\\\/50`, 'g'), `bg-${colorClass}-600/30`)
                 .replace('text-white', `text-${colorClass}-300`);
         }
 
@@ -509,29 +639,24 @@
             const colorClass = 'emerald';
             if (sw.running) {
                 stopStopwatch(person, 'reading');
-                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
                 btn.className = btn.className
                     .replace(`bg-${colorClass}-700/50`, `bg-${colorClass}-600/30`)
                     .replace('text-white', `text-${colorClass}-300`);
             } else {
                 startStopwatch(person, 'reading');
-                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>`;
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>';
                 btn.className = btn.className
                     .replace(`bg-${colorClass}-600/30`, `bg-${colorClass}-700/50`)
                     .replace(`text-${colorClass}-300`, 'text-white');
             }
         }
 
-        function resetReadingStopwatch(person) {
-            resetStopwatch(person, 'reading');
-        }
+        function resetReadingStopwatch(person) { resetStopwatch(person, 'reading'); }
 
         function applyReadingStopwatch(person) {
             const sw = stopwatches[person].reading;
-            if (sw.seconds === 0) {
-                showToast('El cronómetro está en 00:00:00', 'warning');
-                return;
-            }
+            if (sw.seconds === 0) { showToast('El cronómetro está en 00:00:00', 'warning'); return; }
             const minutes = Math.ceil(sw.seconds / 60);
             addReadingMinutes(person, minutes);
             resetStopwatch(person, 'reading');
@@ -543,29 +668,24 @@
             const colorClass = 'red';
             if (sw.running) {
                 stopStopwatch(person, 'play');
-                btn.innerHTML = `<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>`;
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
                 btn.className = btn.className
                     .replace(`bg-${colorClass}-700/50`, `bg-${colorClass}-600/30`)
                     .replace('text-white', `text-${colorClass}-300`);
             } else {
                 startStopwatch(person, 'play');
-                btn.innerHTML = `<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>`;
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> <span class="hidden sm:inline">Pausar</span>';
                 btn.className = btn.className
                     .replace(`bg-${colorClass}-600/30`, `bg-${colorClass}-700/50`)
                     .replace(`text-${colorClass}-300`, 'text-white');
             }
         }
 
-        function resetPlayStopwatch(person) {
-            resetStopwatch(person, 'play');
-        }
+        function resetPlayStopwatch(person) { resetStopwatch(person, 'play'); }
 
         function applyPlayStopwatch(person) {
             const sw = stopwatches[person].play;
-            if (sw.seconds === 0) {
-                showToast('El cronómetro está en 00:00:00', 'warning');
-                return;
-            }
+            if (sw.seconds === 0) { showToast('El cronómetro está en 00:00:00', 'warning'); return; }
             const minutes = Math.ceil(sw.seconds / 60);
             subtractPlayMinutes(person, minutes);
             resetStopwatch(person, 'play');
@@ -576,6 +696,7 @@
             if (readingMinutes <= 0 || isNaN(readingMinutes)) return;
             const playMinutesAdded = readingMinutes * 2;
             data[person].balance += playMinutesAdded;
+            if (!data[person].history) data[person].history = [];
             data[person].history.push({
                 type: 'reading',
                 readingMinutes: readingMinutes,
@@ -593,10 +714,7 @@
             const hours = parseInt(hInput.value, 10) || 0;
             const mins = parseInt(mInput.value, 10) || 0;
             const totalMinutes = hours * 60 + mins;
-            if (totalMinutes <= 0) {
-                showToast('Introduce horas o minutos', 'warning');
-                return;
-            }
+            if (totalMinutes <= 0) { showToast('Introduce horas o minutos', 'warning'); return; }
             addReadingMinutes(person, totalMinutes);
             hInput.value = '0';
             mInput.value = '0';
@@ -606,6 +724,7 @@
         function subtractPlayMinutes(person, playMinutes) {
             if (playMinutes <= 0 || isNaN(playMinutes)) return;
             data[person].balance -= playMinutes;
+            if (!data[person].history) data[person].history = [];
             data[person].history.push({
                 type: 'play',
                 playMinutes: playMinutes,
@@ -622,10 +741,7 @@
             const hours = parseInt(hInput.value, 10) || 0;
             const mins = parseInt(mInput.value, 10) || 0;
             const totalMinutes = hours * 60 + mins;
-            if (totalMinutes <= 0) {
-                showToast('Introduce horas o minutos', 'warning');
-                return;
-            }
+            if (totalMinutes <= 0) { showToast('Introduce horas o minutos', 'warning'); return; }
             subtractPlayMinutes(person, totalMinutes);
             hInput.value = '0';
             mInput.value = '0';
@@ -634,7 +750,7 @@
 
         // ============ HISTORY ============
         function clearHistory(person) {
-            if (data[person].history.length === 0) return;
+            if (!data[person].history || data[person].history.length === 0) return;
             const name = person === 'angel' ? 'Ángel' : 'Iñigo';
             if (!confirm(`¿Borrar todo el historial de ${name}? (El saldo se mantiene)`)) return;
             data[person].history = [];
@@ -649,19 +765,14 @@
                 angel: { balance: 0, history: [] },
                 inigo: { balance: 0, history: [] }
             };
-            // Stop all stopwatches
             ['angel', 'inigo'].forEach(p => {
                 ['reading', 'play'].forEach(t => {
                     clearInterval(stopwatches[p][t].interval);
                     stopwatches[p][t].running = false;
                     stopwatches[p][t].seconds = 0;
                     updateStopwatchDisplay(p, t);
-                    document.getElementById(`${p}-${t}-start`).innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
-                    const colorClass = t === 'reading' ? 'emerald' : 'red';
                     const btn = document.getElementById(`${p}-${t}-start`);
-                    btn.className = btn.className
-                        .replace(new RegExp(`bg-${colorClass}-700\\\\/50`, 'g'), `bg-${colorClass}-600/30`)
-                        .replace('text-white', `text-${colorClass}-300`);
+                    btn.innerHTML = '<i class="fa-solid fa-play"></i> <span class="hidden sm:inline">Iniciar</span>';
                 });
             });
             updateAll();
@@ -674,18 +785,15 @@
             const toast = document.getElementById('toast');
             const inner = toast.querySelector('div');
             inner.textContent = message;
-
             const colors = {
                 reading: 'border-emerald-500 text-emerald-200',
                 play: 'border-red-500 text-red-200',
                 warning: 'border-yellow-500 text-yellow-200'
             };
             inner.className = `glass-card rounded-lg px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-center whitespace-nowrap border ${colors[type] || colors.warning}`;
-
             clearTimeout(toastTimeout);
             toast.classList.remove('opacity-0', 'translate-y-4');
             toast.classList.add('opacity-100', 'translate-y-0');
-
             toastTimeout = setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-4');
                 toast.classList.remove('opacity-100', 'translate-y-0');
@@ -693,7 +801,43 @@
         }
 
         // ============ INITIALIZATION ============
-        updateAll();
+        async function init() {
+            // 1. Show local data immediately (instant load)
+            updateAll();
+
+            // 2. Init Firebase in background
+            await initFirebase();
+
+            // 3. If Firebase ready, pull server data and merge
+            if (firebaseReady) {
+                const serverData = await pullFromServer();
+                if (serverData) {
+                    const merged = mergeData(data, serverData);
+                    data = merged;
+                    updateAll(); // Re-render with merged data
+                }
+                // Also listen for realtime changes from other devices
+                db.ref(DB_PATH).on('value', (snap) => {
+                    const remoteData = snap.val();
+                    if (remoteData) {
+                        const merged = mergeData(data, remoteData);
+                        // Only update if different
+                        if (JSON.stringify(merged) !== JSON.stringify(data)) {
+                            data = merged;
+                            // Don't push back to server (avoid loop)
+                            updateBalance('angel');
+                            updateBalance('inigo');
+                            updateHistory('angel');
+                            updateHistory('inigo');
+                            saveLocalData(data);
+                            // Don't call updateAll() — that would pushToServer again
+                        }
+                    }
+                });
+            }
+        }
+
+        init();
     </script>
 </body>
 </html>
