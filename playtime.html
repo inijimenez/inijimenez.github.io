@@ -8,14 +8,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js">
-    </script>
-
     <script>
         tailwind.config = {
             theme: {
@@ -359,59 +351,25 @@
     </main>
 
     <script>
-        // ============ FIREBASE CONFIG ============
-        // 🔧 Reemplaza esto con los datos de tu proyecto Firebase
-        // Ve a https://console.firebase.google.com/ → tu proyecto → Configuración del proyecto → Añadir app web
-        const FIREBASE_CONFIG = {
-            apiKey: "AIzaSyD-PLACEHOLDER",
-            authDomain: "TU-PROYECTO.firebaseapp.com",
-            databaseURL: "https://TU-PROYECTO-default-rtdb.firebaseio.com",
-            projectId: "TU-PROYECTO",
-            storageBucket: "TU-PROYECTO.appspot.com",
-            messagingSenderId: "000000000000",
-            appId: "1:000000000000:web:xxxxxxxxxxxxxxxxxxxx"
-        };
+        // ============ SERVER CONFIG (Firebase REST API) ============
+        const DB_URL = 'https://wificharger-7bf99.firebaseio.com/playtime_data.json';
+        let serverReady = false;
 
-        let firebaseReady = false;
-        let db = null;
-        const DB_PATH = '/playtime_data';
-
-        // Init Firebase (non-blocking — if it fails, we fall back to localStorage only)
-        async function initFirebase() {
+        // Test connection to Firebase
+        async function initServer() {
             try {
-                if (typeof firebase === 'undefined') {
-                    console.warn('Firebase SDK no cargado. Usando solo almacenamiento local.');
-                    return;
+                const resp = await fetch(DB_URL);
+                if (resp.ok) {
+                    serverReady = true;
+                    setSyncStatus('synced');
+                    console.log('Servidor Firebase conectado');
+                } else {
+                    setSyncStatus('offline');
+                    console.warn('Servidor no accesible:', resp.status);
                 }
-                if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.includes('PLACEHOLDER')) {
-                    console.warn('Firebase no configurado. Usando solo almacenamiento local.');
-                    return;
-                }
-
-                firebase.initializeApp(FIREBASE_CONFIG);
-                db = firebase.database();
-
-                // Sign in anonymously
-                await firebase.auth().signInAnonymally();
-                firebaseReady = true;
-                setSyncStatus('synced');
-
-                // Listen for auth state changes
-                firebase.auth().onAuthStateChanged((user) => {
-                    if (user) {
-                        firebaseReady = true;
-                        setSyncStatus('synced');
-                    } else {
-                        firebaseReady = false;
-                        setSyncStatus('offline');
-                    }
-                });
-
-                console.log('Firebase conectado');
             } catch (e) {
-                console.warn('Firebase init error:', e.message);
-                firebaseReady = false;
                 setSyncStatus('offline');
+                console.warn('Sin conexión al servidor:', e.message);
             }
         }
 
@@ -449,8 +407,8 @@
                 try { return JSON.parse(raw); } catch (e) { /* corrupted */ }
             }
             return {
-                angel: { balance: 0, history: [] },
-                inigo: { balance: 0, history: [] }
+                angel: { balance: 0, history: [], updatedAt: 0 },
+                inigo: { balance: 0, history: [], updatedAt: 0 }
             };
         }
 
@@ -460,39 +418,47 @@
 
         let data = loadLocalData();
 
-        // Push data to Firebase
+        // Push data to server (Firebase REST API)
         async function pushToServer() {
-            if (!firebaseReady || !db) return;
+            if (!serverReady) return;
             try {
                 setSyncStatus('syncing');
-                // Store only balances + history (not stopwatch state)
                 const serverData = {
                     angel: {
                         balance: data.angel.balance,
                         history: data.angel.history,
-                        updatedAt: firebase.database.ServerValue.TIMESTAMP
+                        updatedAt: Date.now()
                     },
                     inigo: {
                         balance: data.inigo.balance,
                         history: data.inigo.history,
-                        updatedAt: firebase.database.ServerValue.TIMESTAMP
+                        updatedAt: Date.now()
                     }
                 };
-                await db.ref(DB_PATH).set(serverData);
-                setSyncStatus('synced');
+                const resp = await fetch(DB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(serverData)
+                });
+                if (resp.ok) {
+                    setSyncStatus('synced');
+                } else {
+                    throw new Error('HTTP ' + resp.status);
+                }
             } catch (e) {
-                console.warn('Error al sincronizar con servidor:', e.message);
+                console.warn('Error al sincronizar:', e.message);
                 setSyncStatus('offline');
             }
         }
 
-        // Pull data from Firebase (called on startup)
+        // Pull data from server (called on startup and periodically)
         async function pullFromServer() {
-            if (!firebaseReady || !db) return null;
+            if (!serverReady) return null;
             try {
                 setSyncStatus('syncing');
-                const snap = await db.ref(DB_PATH).once('value');
-                const serverData = snap.val();
+                const resp = await fetch(DB_URL + '?t=' + Date.now()); // cache-bust
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                const serverData = await resp.json();
                 setSyncStatus('synced');
                 return serverData;
             } catch (e) {
@@ -502,7 +468,7 @@
             }
         }
 
-        // Merge: server data wins over local if both have timestamps
+        // Merge: newest timestamp wins per person
         function mergeData(local, server) {
             if (!server) return local;
 
@@ -510,17 +476,14 @@
                 const localPerson = local[personKey] || { balance: 0, history: [] };
                 const serverPerson = server[personKey] || { balance: 0, history: [] };
 
-                // If server has more history entries, use server
-                if (serverPerson.history && serverPerson.history.length >= (localPerson.history || []).length) {
+                // Compare by updatedAt timestamp
+                const serverTime = serverPerson.updatedAt || 0;
+                const localTime = localPerson.updatedAt || 0;
+
+                if (serverTime > localTime) {
                     return serverPerson;
                 }
-                // If local has more, keep local
-                if (localPerson.history && localPerson.history.length > (serverPerson.history || []).length) {
-                    return localPerson;
-                }
-                // Same length — use the one with higher balance as it's more likely current
-                // (actually just use server as it's the shared source of truth)
-                return serverPerson;
+                return localPerson;
             }
 
             return {
@@ -696,6 +659,7 @@
             if (readingMinutes <= 0 || isNaN(readingMinutes)) return;
             const playMinutesAdded = readingMinutes * 2;
             data[person].balance += playMinutesAdded;
+            data[person].updatedAt = Date.now();
             if (!data[person].history) data[person].history = [];
             data[person].history.push({
                 type: 'reading',
@@ -724,6 +688,7 @@
         function subtractPlayMinutes(person, playMinutes) {
             if (playMinutes <= 0 || isNaN(playMinutes)) return;
             data[person].balance -= playMinutes;
+            data[person].updatedAt = Date.now();
             if (!data[person].history) data[person].history = [];
             data[person].history.push({
                 type: 'play',
@@ -754,6 +719,7 @@
             const name = person === 'angel' ? 'Ángel' : 'Iñigo';
             if (!confirm(`¿Borrar todo el historial de ${name}? (El saldo se mantiene)`)) return;
             data[person].history = [];
+            data[person].updatedAt = Date.now();
             updateAll();
             showToast(`Historial de ${name} limpiado`, 'warning');
         }
@@ -762,8 +728,8 @@
         function resetAll() {
             if (!confirm('¿Reiniciar TODO? Se borrará el saldo y el historial de ambos. Esta acción no se puede deshacer.')) return;
             data = {
-                angel: { balance: 0, history: [] },
-                inigo: { balance: 0, history: [] }
+                angel: { balance: 0, history: [], updatedAt: Date.now() },
+                inigo: { balance: 0, history: [], updatedAt: Date.now() }
             };
             ['angel', 'inigo'].forEach(p => {
                 ['reading', 'play'].forEach(t => {
@@ -805,36 +771,41 @@
             // 1. Show local data immediately (instant load)
             updateAll();
 
-            // 2. Init Firebase in background
-            await initFirebase();
+            // 2. Try to connect to server
+            await initServer();
 
-            // 3. If Firebase ready, pull server data and merge
-            if (firebaseReady) {
+            // 3. If server is reachable, pull data and merge
+            if (serverReady) {
                 const serverData = await pullFromServer();
                 if (serverData) {
                     const merged = mergeData(data, serverData);
-                    data = merged;
-                    updateAll(); // Re-render with merged data
-                }
-                // Also listen for realtime changes from other devices
-                db.ref(DB_PATH).on('value', (snap) => {
-                    const remoteData = snap.val();
-                    if (remoteData) {
-                        const merged = mergeData(data, remoteData);
-                        // Only update if different
-                        if (JSON.stringify(merged) !== JSON.stringify(data)) {
-                            data = merged;
-                            // Don't push back to server (avoid loop)
-                            updateBalance('angel');
-                            updateBalance('inigo');
-                            updateHistory('angel');
-                            updateHistory('inigo');
-                            saveLocalData(data);
-                            // Don't call updateAll() — that would pushToServer again
-                        }
+                    if (JSON.stringify(merged) !== JSON.stringify(data)) {
+                        data = merged;
+                        updateAll(); // Re-render with merged data
                     }
-                });
+                }
             }
+
+            // 4. Poll server every 30s for changes from other devices
+            setInterval(async () => {
+                if (!serverReady) {
+                    // Retry connection
+                    await initServer();
+                    if (!serverReady) return;
+                }
+                const serverData = await pullFromServer();
+                if (serverData) {
+                    const merged = mergeData(data, serverData);
+                    if (JSON.stringify(merged) !== JSON.stringify(data)) {
+                        data = merged;
+                        updateBalance('angel');
+                        updateBalance('inigo');
+                        updateHistory('angel');
+                        updateHistory('inigo');
+                        saveLocalData(data);
+                    }
+                }
+            }, 30000);
         }
 
         init();
