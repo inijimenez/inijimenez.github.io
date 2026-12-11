@@ -3,6 +3,9 @@
   "target": {
     "namespace": "android_app",
     "package_name": "com.birras.popfoam",
-    "sha256_cert_fingerprints": ["1A:EE:D1:35:99:DF:B9:06:A4:B9:44:8D:FD:F6:0A:19:01:A5:F5:DD:09:15:8F:89:C3:EA:B9:1E:04:8E:86:59"]
+    "sha256_cert_fingerprints": [
+      "E9:29:92:86:B4:84:46:13:5E:81:B6:EE:DD:F5:64:54:67:1C:52:D4:E3:F7:76:86:6D:35:94:7D:CE:53:3B:85",
+      "1A:EE:D1:35:99:DF:B9:06:A4:B9:44:8D:FD:F6:0A:19:01:A5:F5:DD:09:15:8F:89:C3:EA:B9:1E:04:8E:86:59"
+    ]
   }
 }]
