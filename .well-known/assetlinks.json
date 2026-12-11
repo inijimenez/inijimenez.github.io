@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.birras.popfoam",
+    "sha256_cert_fingerprints": ["1A:EE:D1:35:99:DF:B9:06:A4:B9:44:8D:FD:F6:0A:19:01:A5:F5:DD:09:15:8F:89:C3:EA:B9:1E:04:8E:86:59"]
+  }
+}]
