@@ -1,0 +1,2 @@
+# Jekyll ignora las carpetas que empiezan por punto: .well-known (App Links de Android) debe publicarse
+include: [".well-known"]
