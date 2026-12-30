@@ -2,12 +2,13 @@
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#172945">
 <title>Planes cerca de ti</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#172945;font:16px system-ui}main,header{max-width:740px;margin:auto;padding:20px}section{background:#172945;color:white}header{position:relative;overflow:hidden;padding-block:32px 38px}strong{font-size:12px;letter-spacing:2px;color:#ffba81}h1{font-size:clamp(31px,8vw,52px);letter-spacing:-.05em;margin:7px 0 0}svg{position:absolute;bottom:0;right:0;width:30%;max-height:125px}nav,label,article,footer{display:flex;align-items:center;gap:12px}nav{justify-content:space-between;flex-wrap:wrap}select,button{font:inherit;color:inherit;min-height:44px;background:white;border:1px solid #c9cdd2;border-radius:12px;padding:8px}#when{flex:1}label{font-weight:700;cursor:pointer;min-height:44px}input{appearance:none;margin:0;width:48px;height:28px;border-radius:20px;background:#737e90;padding:4px}input:checked{background:#007461}input[type=checkbox]:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white}input:checked:before{transform:translateX(20px)}small,footer,p{color:#536175;font-size:14px;line-height:1.5}h2{font-size:19px;margin:24px 0 12px}article{background:white;border:1px solid #e6e3db;padding:18px 14px;border-radius:16px;margin-bottom:12px;align-items:start}aside{background:#ffebdb;color:#a33c10;border-radius:12px;padding:8px 0;min-width:52px;font-weight:800;text-align:center;text-transform:uppercase;font-size:12px}b{display:block;font-size:24px}div{min-width:0;overflow-wrap:anywhere}h3{font-size:18px;line-height:1.25;margin:7px 0}p{margin:5px 0}em{font:700 13px system-ui;color:#006854;background:#dcf6ec;padding:3px 8px;border-radius:6px;display:inline-block}a{color:#174a81;font-weight:650;text-underline-offset:3px}article a{display:inline-block;padding:12px 12px 5px 0;font-size:14px}footer{margin-top:24px;flex-wrap:wrap;justify-content:space-between}
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#172945;font:16px system-ui}main,header{max-width:740px;margin:auto;padding:20px}section{background:#172945;color:white}header{position:relative;overflow:hidden;padding-block:32px 38px}strong{font-size:12px;letter-spacing:2px;color:#ffba81}h1{font-size:clamp(31px,8vw,52px);letter-spacing:-.05em;margin:7px 0 0}svg{position:absolute;bottom:0;right:0;width:30%;max-height:125px}nav,label,article,footer{display:flex;align-items:center;gap:12px}nav{justify-content:space-between;flex-wrap:wrap}select,button{font:inherit;color:inherit;min-height:44px;background:white;border:1px solid #c9cdd2;border-radius:12px;padding:8px}#when{flex:1}label{font-weight:700;cursor:pointer;min-height:44px}input{appearance:none;margin:0;width:48px;height:28px;border-radius:20px;background:#737e90;padding:4px}input:checked{background:#007461}input[type=checkbox]:before{content:'';display:block;width:20px;height:20px;border-radius:50%;background:white}input:checked:before{transform:translateX(20px)}small,footer,p{color:#536175;font-size:14px;line-height:1.5}h2{font-size:19px;margin:24px 0 12px}article{background:white;border:1px solid #e6e3db;padding:18px 14px;border-radius:16px;margin-bottom:12px;align-items:start}aside{background:#ffebdb;color:#a33c10;border-radius:12px;padding:8px 0;min-width:52px;font-weight:800;text-align:center;text-transform:uppercase;font-size:12px}b{display:block;font-size:24px}div{min-width:0;overflow-wrap:anywhere}h3{font-size:18px;line-height:1.25;margin:7px 0}p{margin:5px 0}em{font:700 13px system-ui;color:#006854;background:#dcf6ec;padding:3px 8px;border-radius:6px;display:inline-block}.tipo{font:700 13px system-ui;color:#174a81;background:#e3edf9;padding:3px 8px;border-radius:6px;display:inline-block;margin-right:6px}a{color:#174a81;font-weight:650;text-underline-offset:3px}article a{display:inline-block;padding:12px 12px 5px 0;font-size:14px}footer{margin-top:24px;flex-wrap:wrap;justify-content:space-between}
 </style>
 <section><header><strong>AGENDA CULTURAL</strong><h1>Busca planes</h1>
 <svg viewBox="0 0 180 140" aria-hidden="true"><circle cx="105" cy="72" r="55" fill="#ff9859"/><path fill="#f7f5ee" d="M0 140V99L35 80V140H44V60H65V140H74V97Q104 55 134 97V140H143V91L180 70V140"/><path stroke="#172945" stroke-width="5" d="M54 69v57m33-21v31m16-31v31m16-31v31"/></svg></header></section>
 <main><nav style="margin-bottom:14px"><select id="town" aria-label="Localidad" style="width:100%"><option value="">Elige una localidad</option></select><input type="search" placeholder="Buscar localidad…" aria-label="Buscar localidad" id="find" style="appearance:auto;width:55%;flex:1;background:white;border:1px solid #ccc;border-radius:12px;height:44px;font:inherit;padding:8px"><button id="gps">Mi ubicación</button></nav><nav><select id="when" aria-label="Fecha"><option value="7">Próximos 7 días</option><option value="1">Hoy</option><option value="2">Mañana</option><option value="weekend">Fin de semana</option><option value="30">Próximos 30 días</option></select>
-<select id="radius" aria-label="Radio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option></select></nav>
+<select id="radius" aria-label="Radio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option></select>
+<select id="type" aria-label="Tipo de actividad" style="width:100%"><option value="">Todos los tipos</option></select></nav>
 <nav><label><input type="checkbox" checked id="free" role="switch">Solo gratis</label><small>Desde la ubicación elegida</small></nav>
 <small id="status" role="status"></small><h2 id="count" aria-live="polite">Selecciona una localidad para ver los planes</h2><div id="list"></div>
 <footer><span>Datos de <a href="https://radarcultural.app/scan/">Radar Cultural</a></span><button id="refresh">Actualizar ↻</button></footer></main>
@@ -18,21 +19,51 @@ const date=n=>fmt(n,{day:'numeric',month:'short'});
 const gratis=e=>/^(gratis|gratuit|free|de balde|entrada libre)/i.test((e.price||'').trim());
 const node=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
 let data=[],seq=0;
+const tipos={MUSIC:'Música',THEATRE:'Teatro y escena',KIDS:'Infantil y familiar',ART:'Arte y exposiciones',WORKSHOP:'Talleres y cursos',CINEMA:'Cine',DANCE:'Danza',FESTIVAL:'Festivales',FAIR:'Ferias y mercados',VERBENA:'Verbenas y orquestas',ALL:'Otros'};
+const tipo=e=>tipos[e.category]?e.category:'ALL';
+// Minuto del día de la última hora que cita el horario (o null si no hay hora).
+function ultimaHora(e){
+ let t=e.schedule||'';
+ if(e.start!==e.end){const i=t.indexOf('•');if(i<0)return null;t=t.slice(i)}
+ t=t.replace(/\d{1,2}\/\d{1,2}\/\d{4}/g,' ').replace(/dura(da|ci[oó]n?)[\s\S]*/i,'');
+ let max=null;
+ for(const m of t.matchAll(/(?<!\d)(\d{1,2})(?:[:.](\d\d)(?!\d)|(?=\s*h(?![a-zà-ú])))/gi)){
+  let min=m[1]*60+ +(m[2]||0);if(min>1440)continue;
+  const de=t.slice(0,m.index).match(/(\d{1,2})(?:[:.](\d\d))?\s*h?\s*(?:a|às|ás|-|–)\s*$/i);
+  if(de&&de[1]*60+ +(de[2]||0)>min)min+=1440; // cierra de madrugada
+  if(min)max=Math.max(max,min); // 00:00 suelto = sin hora
+ }
+ return max;
+}
+// Fecha y hora actuales en la localidad elegida.
+function ahora(){
+ const [,lat,lon]=center,cerca=towns.reduce((a,b)=>Math.hypot(b[1]-lat,b[2]-lon)<Math.hypot(a[1]-lat,a[2]-lon)?b:a);
+ const zona=cerca[3]==='Portugal'?(lon<-20?'Atlantic/Azores':'Europe/Lisbon'):cerca[3]==='Marruecos'?'Africa/Casablanca':lat<30?'Atlantic/Canary':'Europe/Madrid';
+ const [d,h]=new Date().toLocaleString('sv-SE',{timeZone:zona}).split(' '),[hh,mm]=h.split(':');
+ return [Date.parse(d)/day,hh*60+ +mm];
+}
 function render(){
- if(!center)return;const today=Date.parse(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'}))/day;
+ if(!center)return;const [today,minuto]=ahora();
  const w=$('when').value,wd=new Date(today*day).getUTCDay();
  let from=today,to=today+Number(w)-1;
  if(w==='2')from=to;
  if(w==='weekend'){to=today+(7-wd)%7;from=Math.max(today,to-2)}
- const plans=data.filter(e=>e.end>=from&&e.start<=to&&e.km<=+$('radius').value&&(!$('free').checked||gratis(e)))
- .sort((a,b)=>Math.max(a.start,from)-Math.max(b.start,from)||a.km-b.km);
+ // Primer día en que aún se puede ir: si la hora de hoy ya pasó, cuenta desde mañana.
+ const desde=e=>{const h=e.start<=today&&e.end>=today?ultimaHora(e):null;return Math.max(e.start,from,h!==null&&h<=minuto?today+1:0)};
+ const todos=data.map(e=>({...e,dia:desde(e)})).filter(e=>e.dia<=e.end&&e.dia<=to&&e.km<=+$('radius').value&&(!$('free').checked||gratis(e)));
+ const n={},sel=$('type'),elegido=sel.value;todos.forEach(e=>n[tipo(e)]=(n[tipo(e)]||0)+1);
+ sel.replaceChildren(new Option('Todos los tipos ('+todos.length+')',''));
+ for(const k in tipos)if(n[k]||k===elegido)sel.add(new Option(tipos[k]+' ('+(n[k]||0)+')',k));
+ sel.value=elegido;
+ const plans=todos.filter(e=>!elegido||tipo(e)===elegido).sort((a,b)=>a.dia-b.dia||a.km-b.km);
  $('count').textContent=center[0]+' · '+plans.length+(plans.length===1?' plan':' planes')+' · '+date(from)+(from===to?'':' – '+date(to));
  const list=$('list');list.replaceChildren();
- if(!plans.length)node(list,'p','No hay coincidencias. Prueba con más días o amplía la distancia.');
+ if(!plans.length)node(list,'p','No hay coincidencias. Prueba con más días, otro tipo o más distancia.');
  for(const e of plans){
- const card=node(list,'article'),d=Math.max(e.start,from),badge=node(card,'aside',fmt(d,{month:'short'}));
+ const card=node(list,'article'),d=e.dia,badge=node(card,'aside',fmt(d,{month:'short'}));
  node(badge,'b',new Date(d*day).getUTCDate());
  const body=node(card,'div');
+ node(body,'span',tipos[tipo(e)]).className='tipo';
  node(body,gratis(e)?'em':'small',e.price||'Precio por consultar');
  node(body,'h3',e.title);
  node(body,'p',(e.venue||e.address||'Ubicación')+' · '+e.km.toFixed(1).replace('.',',')+' km');
@@ -89,7 +120,8 @@ async function load(){
  $('status').textContent=good.length<rows.length?'Faltan datos de parte de la zona. Pulsa Actualizar.':'Puede incluir municipios cercanos. Comprueba horarios y reservas en la ficha.';
  render();
 }
-$('when').onchange=$('free').onchange=render;
+$('when').onchange=$('free').onchange=$('type').onchange=render;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&data.length)render()});
 $('radius').onchange=$('refresh').onclick=load;
 const saved=localStorage.getItem('place');
 if(saved){const i=towns.findIndex(t=>JSON.stringify(t)===saved);if(i>=0){$('town').value=i;$('town').onchange()}}
