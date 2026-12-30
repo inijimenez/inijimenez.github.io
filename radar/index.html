@@ -7,7 +7,7 @@
 <section><header><strong>AGENDA CULTURAL</strong><h1>Busca planes</h1>
 <svg viewBox="0 0 180 140" aria-hidden="true"><circle cx="105" cy="72" r="55" fill="#ff9859"/><path fill="#f7f5ee" d="M0 140V99L35 80V140H44V60H65V140H74V97Q104 55 134 97V140H143V91L180 70V140"/><path stroke="#172945" stroke-width="5" d="M54 69v57m33-21v31m16-31v31m16-31v31"/></svg></header></section>
 <main><nav style="margin-bottom:14px"><select id="town" aria-label="Localidad" style="width:100%"><option value="">Elige una localidad</option></select><input type="search" placeholder="Buscar localidad…" aria-label="Buscar localidad" id="find" style="appearance:auto;width:55%;flex:1;background:white;border:1px solid #ccc;border-radius:12px;height:44px;font:inherit;padding:8px"><button id="gps">Mi ubicación</button></nav><nav><select id="when" aria-label="Fecha"><option value="7">Próximos 7 días</option><option value="1">Hoy</option><option value="2">Mañana</option><option value="weekend">Fin de semana</option><option value="30">Próximos 30 días</option></select>
-<select id="radius" aria-label="Radio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></nav>
+<select id="radius" aria-label="Radio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="20">20 km</option><option value="30">30 km</option></select></nav>
 <nav><label><input type="checkbox" checked id="free" role="switch">Solo gratis</label><small>Desde la ubicación elegida</small></nav>
 <small id="status" role="status"></small><h2 id="count" aria-live="polite">Selecciona una localidad para ver los planes</h2><div id="list"></div>
 <footer><span>Datos de <a href="https://radarcultural.app/scan/">Radar Cultural</a></span><button id="refresh">Actualizar ↻</button></footer></main>
@@ -76,6 +76,7 @@ async function load(){
  for(let j=Math.floor(2*(lon-km/scale));j<=Math.floor(2*(lon+km/scale));j++)rows.push(i+'_'+j);
  const results=await Promise.allSettled(rows.map(async r=>{
  const response=await fetch('https://raw.githubusercontent.com/jmiguelgiraldez/radar_cultural_data/main/tiles/'+r+'.json',{cache:'no-cache',signal:AbortSignal.timeout(20000)});
+ if(response.status===404)return []; // zona sin eventos (p. ej. mar)
  if(!response.ok)throw Error();
  return (await response.json()).events.map(e=>({...e,km:Math.hypot((e.lat-lat)*111.2,(e.lng-lon)*scale)}));
  }));
