@@ -108,9 +108,10 @@ function mide() {
 addEventListener('resize', mide);
 let ant = 0, cu = 0, ac = 0;
 function bucle(now) {
-  requestAnimationFrame(bucle); const dt = Math.min(.1, (now - ant) / 1000); ant = now; if (compara || document.hidden) return;
+  requestAnimationFrame(bucle); const real = (now - ant) / 1000, dt = Math.min(.1, real); ant = now; if (compara || document.hidden) return;
   if (pausa && !sucio) return; reloj += dt; if (!pausa) { t += dt; if (t >= DUR) t -= DUR; } sucio = false; pinta(capa, pausa);
-  if (!pausa && !par.has('alto')) { ac += dt; if (++cu === 45) { const m = ac / cu; if (m > 1 / 27 && escala > .34) { escala *= m > 1 / 14 ? .68 : .84; mide(); } cu = ac = 0; } }
+  if (!pausa && !par.has('alto') && real < .35) {     // los saltos largos son del navegador en segundo plano, no del equipo
+    ac += dt; if (++cu === 45) { const m = ac / cu; if (m > 1 / 27 && escala > .34) { escala *= m > 1 / 14 ? .68 : .84; mide(); } cu = ac = 0; } }
 }
 
 (async () => {
