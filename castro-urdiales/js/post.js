@@ -78,12 +78,12 @@ export class Post {
         else { if(uCapa>3.5) c=mix(c,1.-exp(-c*1.15),smoothstep(.3,1.,max(c.r,max(c.g,c.b)))); c=srgb(clamp(c,0.,1.)); c+=(h21(gl_FragCoord.xy)-.5)/255.; }
         gl_FragColor=vec4(c*uFund,1.); }`, { ...U, tE: V(null), tD: V(null), tV: V(null), tB0: V(null), tB1: V(null), tB2: V(null), tS: V(null), px: V(new THREE.Vector2()), uNF: V(new THREE.Vector2()), uSal: V(0), uAsp: V(.56), uFund: V(1), uMoja: V(0) });
   }
-  pasos(ligero) { this.mVo.defines = ligero ? { NF: 11, NR: 8, NH: 8 } : { NF: 20, NR: 16, NH: 14 }; this.mVo.needsUpdate = true; }
+  pasos(ligero) { this.ligero = ligero; this.w = 0; this.mVo.defines = ligero ? { NF: 11, NR: 8, NH: 8 } : { NF: 20, NR: 16, NH: 14 }; this.mVo.needsUpdate = true; }
   tam(w, h) {
     if (this.w === w && this.h === h) return; this.w = w; this.h = h; Object.values(this.rt || {}).forEach(t => t.dispose());
     const o = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }, R = k => new THREE.WebGLRenderTarget(Math.max(4, w / k | 0), Math.max(4, h / k | 0), o);
-    const e = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: 4 }); e.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
-    const ek = Math.min(1, 720 / h) * .8, esp = new THREE.WebGLRenderTarget(w * ek | 0, h * ek | 0, { ...o, depthBuffer: true });
+    const e = new THREE.WebGLRenderTarget(w, h, { ...o, depthBuffer: true, samples: this.ligero ? 2 : 4 }); e.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType);
+    const ek = Math.min(1, 720 / h) * (this.ligero ? .6 : .8), esp = new THREE.WebGLRenderTarget(w * ek | 0, h * ek | 0, { ...o, depthBuffer: true });
     this.rt = { e, esp, v: R(3), a0: R(4), b0: R(4), a1: R(10), b1: R(10), a2: R(28), b2: R(28), s1: R(8), s2: R(8) };
   }
   pasa(m, a) { this.q.material = m; this.r.setRenderTarget(a); this.r.render(this.es, this.cam); }

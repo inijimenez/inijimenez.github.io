@@ -58,7 +58,7 @@ function camara(t, f, asp) {
   mira.copy(cam.position).addScaledVector(DIR, 50); mira.x += -DIR.z * 1.7 + n * .25; mira.z += DIR.x * 1.7; mira.y = cam.position.y - .6 + m * .35;
   cam.near = .4; cam.aspect = asp; cam.fov = asp > .5625 ? 55.5 : 2 * Math.atan(Math.tan(HFOV * Math.PI / 360) / asp) * 180 / Math.PI; cam.lookAt(mira); cam.rotateZ(-f.ba * .22 + Math.sin(t * .7) * .008); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
 }
-const P = new THREE.Vector3(); let moja = 0, ultSal = -9;
+const P = new THREE.Vector3(); let par2 = false, moja = 0, ultSal = -9;
 const rotE = new THREE.Matrix4();
 function espejo() {                                  // cámara simétrica bajo el agua
   const rot = rotE.extractRotation(cam.matrixWorld); esp.position.copy(cam.position); esp.position.y *= -1;
@@ -79,7 +79,8 @@ function pinta(c, pleno, dt = .016) {
   const g = ss(.25, .8, -f.ca * 9 + .35); rocion.material.uniforms.uGolpe.value = g; rocion.position.copy(barco.position); rocion.quaternion.copy(barco.quaternion); rocion.material.uniforms.uAlto.value = h;
   const bb = barco.userData.bandera, ap = bb.geometry.attributes.position; for (let i = 0; i < ap.count; i++) ap.setZ(i, Math.sin(t * 6 - ap.getX(i) * 9) * .06 * (ap.getX(i) + .4)); ap.needsUpdate = true;
   cielo.position.copy(cam.position);
-  if (c > 2) espejo(); puntosLuz.alto.value = h;
+  if (c > 2 && !(ju && escala < .75 && (par2 = !par2))) espejo();      // si el equipo va justo, el reflejo se renueva uno de cada dos fotogramas
+  puntosLuz.alto.value = h;
   const s = L.foco.shadow; if (s.map) { m.tSombra.value = vo.tSombra.value = s.map.texture; } m.uMS.value.copy(s.matrix); vo.uMS.value.copy(s.matrix);
   r.setRenderTarget(post.rt.e); r.clear(); r.render(esc, cam);
   if (s.map) vo.tSombra.value = s.map.texture;

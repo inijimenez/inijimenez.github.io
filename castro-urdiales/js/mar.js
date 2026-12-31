@@ -89,7 +89,7 @@ export function creaMar() {
         for(int i=0;i<3;i++){ vec3 l=uLb[i]-vW; float d2=dot(l,l),d=sqrt(d2); l/=d; float at=uLuzB*(i==1?.8:2.)/(1.+d2*.16)*smoothstep(30.,8.,d); lz+=CALIDO*max(dot(N,l),0.)*at*1.7; vec3 H=normalize(l+V); col+=CALIDO*D(max(dot(n,H),0.),.13)*at*.09; }
         vec3 l=uFoco-vW; float d2=dot(l,l),d=sqrt(d2); l/=d; float co=smoothstep(.70,.88,dot(-l,uFocoD)); 
         if(co>0.){ vec4 sm=uMS*vec4(vW,1.); sm.xyz/=sm.w; float so=0.; for(int i=0;i<4;i++){ vec2 o=(vec2(i&1,i>>1)-.5)*.0022; so+=step(sm.z-.0025,unpackRGBAToDepth(texture2D(tSombra,sm.xy+o))); } so*=.25;
-          vec3 fo=vec3(1.,.80,.52)*uLuzB*co*so*46./(6.+d2); lz+=fo*max(dot(N,l),0.)*1.9; vec3 H=normalize(l+V); col+=fo*D(max(dot(n,H),0.),.16)*.12+fo*vec3(.01,.04,.035)*.6; }
+          vec3 fo=vec3(1.,.80,.52)*uLuzB*co*so*46./(6.+d2); lz+=fo*max(dot(N,l),0.)*1.9; vec3 H=normalize(l+V); col+=fo*D(max(dot(n,H),0.),.16)*.12+fo*vec3(.01,.04,.035)*mix(.6,.12,uJuego); }
         if(uJuego>.5){ vec3 lp=uFp-vW; float dp=length(lp); lp/=dp; float cp=smoothstep(.955,.992,dot(-lp,uFpD))*uLuzB; vec3 fp=vec3(1.,.9,.7)*cp*60./(30.+dp*1.6); lz+=fp*max(lp.y+.12,0.)*2.2; vec3 H=normalize(lp+V); col+=fp*(D(max(dot(n,H),0.),.2)*.10+vec3(.002,.008,.008)*2.2); }
         lz+=CALIDO*mz.r*uLuzP*1.4; col+=CALIDO*mz.r*uLuzP*.012;
       }
