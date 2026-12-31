@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Castro Urdiales, del juguete al realismo</title>
+<meta name="description" content="Un pesquero entra de noche en el puerto de Castro Urdiales. Escena 3D en siete capas con los edificios reales del Catastro.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#070b10">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;height:100dvh;overflow:hidden;background:#070b10;color:#f4eddd;font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;place-items:center;color-scheme:dark}
+#marco{position:relative;overflow:hidden;background:#0b1220}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#franjas{cursor:pointer}
+#carga{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0b1220;z-index:3}
+#pie{position:absolute;inset:auto 0 0;padding:44px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#04070bd9 55%);z-index:2;pointer-events:none}#pie>*{pointer-events:auto}
+#titulo{margin:0 0 8px;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000}
+.fila{display:flex;gap:6px}.fila+.fila{margin-top:6px}
+button{flex:1;min-height:44px;border:0;border-radius:6px;background:#dfe8ec24;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:hover{background:#dfe8ec3d}button[aria-pressed=true]{background:#ffc46b;color:#1b1206;font-weight:650}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
+#ficha{position:absolute;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top));padding:12px 14px;border-radius:8px;background:#071018e0;z-index:2;display:grid;gap:2px;font-size:15px}#ficha strong{font-size:17px}
+dialog{max-width:min(520px,calc(100vw - 28px));max-height:86dvh;overflow:auto;border:0;border-radius:10px;padding:20px;background:#101a24;color:inherit}dialog::backdrop{background:#000a}
+dialog h1{font-size:22px;line-height:1.15;margin:0 0 10px}dialog h2{font-size:16px;margin:16px 0 2px}dialog p{margin:0 0 8px}dialog button{width:100%;margin-top:10px}
+</style></head><body>
+<main id="marco"><canvas id="escena" aria-label="Un pesquero entra de noche en el puerto de Castro Urdiales, con el castillo-faro y la iglesia al fondo"></canvas><canvas id="franjas" hidden></canvas>
+<div id="ficha" role="status" hidden></div>
+<div id="pie"><p id="titulo" aria-live="polite"></p><div class="fila" id="capas" role="group" aria-label="Capas"></div><div class="fila"><button id="comparar">Comparar</button><button id="pausa">Pausar</button><button id="info">Datos</button></div></div>
+<div id="carga"><p>Levantando Castro Urdiales<br><span>0 %</span></p></div></main>
+<dialog id="datos"><h1>Qué es real en esta escena</h1>
+<p>Toca cualquier edificio para ver su referencia catastral.</p>
+<h2>Edificios</h2><p>Hay <b id="n-edif"></b> edificios del Catastro, divididos en <b id="n-vol"></b> volúmenes, con su planta, posición y número de plantas. La altura es una estimación de unos 3 m por planta. Las fachadas, los colores y los tejados son inventados.</p>
+<h2>Castillo-faro y Santa María</h2><p>La planta del castillo es la catastral. Su alzado y el de la iglesia están modelados a mano. El faro tiene su altura y su ritmo reales: foco a 49 m y cuatro destellos cada 24 segundos.</p>
+<h2>Terreno y puerto</h2><p>El relieve es del modelo digital del IGN. La costa, la dársena, los rompeolas y las balizas salen de OpenStreetMap. El barco, las barcas y las farolas son inventados.</p>
+<h2>Fuentes</h2><p>Edificios: <a style="color:#ffc46b" href="https://www.catastro.hacienda.gob.es/webinspire/index.html">Dirección General del Catastro</a>, datos transformados. Relieve: MDT © Instituto Geográfico Nacional. Costa: © colaboradores de <a style="color:#ffc46b" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Texturas: Poly Haven (CC0). Motor: Three.js. Idea de las siete capas: guía de @daniknows.ia.</p>
+<button id="cerrar">Volver al puerto</button></dialog>
+<script type="module" src="js/main.js"></script></body></html>
