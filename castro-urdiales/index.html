@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;height:100dvh;overflow:hidden;background:#070b10;color:#f4eddd;font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;display:grid;place-items:center;color-scheme:dark}
-#marco{position:relative;overflow:hidden;background:#0b1220}
+#marco{position:relative;width:min(100vw,56.25dvh);height:100dvh;overflow:hidden;background:#0b1220}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#franjas{cursor:pointer}
 #carga{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0b1220;z-index:3}
 #pie{position:absolute;inset:auto 0 0;padding:44px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#04070bd9 55%);z-index:2;pointer-events:none}#pie>*{pointer-events:auto}
@@ -22,7 +22,7 @@ dialog h1{font-size:22px;line-height:1.15;margin:0 0 10px}dialog h2{font-size:16
 <main id="marco"><canvas id="escena" aria-label="Un pesquero entra de noche en el puerto de Castro Urdiales, con el castillo-faro y la iglesia al fondo"></canvas><canvas id="franjas" hidden></canvas>
 <div id="ficha" role="status" hidden></div>
 <div id="pie"><p id="titulo" aria-live="polite"></p><div class="fila" id="capas" role="group" aria-label="Capas"></div><div class="fila"><button id="comparar">Comparar</button><button id="pausa">Pausar</button><button id="info">Datos</button></div></div>
-<div id="carga"><p>Levantando Castro Urdiales<br><span>0 %</span></p></div></main>
+<div id="carga"><p role="status">Levantando Castro Urdiales<br><span>0 %</span></p></div></main>
 <dialog id="datos"><h1>Qué es real en esta escena</h1>
 <p>Toca cualquier edificio para ver su referencia catastral.</p>
 <h2>Edificios</h2><p>Hay <b id="n-edif"></b> edificios del Catastro, divididos en <b id="n-vol"></b> volúmenes, con su planta, posición y número de plantas. La altura es una estimación de unos 3 m por planta. Las fachadas, los colores y los tejados son inventados.</p>
@@ -30,4 +30,5 @@ dialog h1{font-size:22px;line-height:1.15;margin:0 0 10px}dialog h2{font-size:16
 <h2>Terreno y puerto</h2><p>El relieve es del modelo digital del IGN. La costa, la dársena, los rompeolas y las balizas salen de OpenStreetMap. El barco, las barcas y las farolas son inventados.</p>
 <h2>Fuentes</h2><p>Edificios: <a style="color:#ffc46b" href="https://www.catastro.hacienda.gob.es/webinspire/index.html">Dirección General del Catastro</a>, datos transformados. Relieve: MDT © Instituto Geográfico Nacional. Costa: © colaboradores de <a style="color:#ffc46b" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). Texturas: Poly Haven (CC0). Motor: Three.js. Idea de las siete capas: guía de @daniknows.ia.</p>
 <button id="cerrar">Volver al puerto</button></dialog>
+<script>addEventListener('error',()=>{const c=document.querySelector('#carga p');if(c)c.textContent='No se ha podido abrir la escena 3D. Este navegador puede tener desactivada la aceleración gráfica (WebGL 2). Prueba con Chrome, Edge o Safari actualizado.'},true)</script>
 <script type="module" src="js/main.js"></script></body></html>
