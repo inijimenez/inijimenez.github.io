@@ -5,8 +5,8 @@ export const U = {
   uCapa: { value: 6 }, uT: { value: 0 },
   uLuzB: { value: 1 }, uLuzP: { value: 1 }, uLuzF: { value: 1 },   // barco, puerto, faro
   uMapa: { value: null },                                           // R farolas, G suelo, B cubiertas, A costa
-  uCaja: { value: new THREE.Vector4(-750, -330, 1300, 975) },       // x0, z0, ancho, fondo (m)
-  uRuido: { value: null },
+  uCaja: { value: new THREE.Vector4(-880, -330, 1500, 1180) },       // x0, z0, ancho, fondo (m)
+  uRuido: { value: null }, uJuego: { value: 0 },
 };
 export const T = {};
 
@@ -44,7 +44,7 @@ export function creaRuido(n = 256) {
 }
 
 export const GLSL = /* glsl */`
-uniform float uCapa,uT,uLuzB,uLuzP,uLuzF; uniform sampler2D uMapa,uRuido; uniform vec4 uCaja;
+uniform float uCapa,uT,uLuzB,uLuzP,uLuzF,uJuego; uniform sampler2D uMapa,uRuido; uniform vec4 uCaja;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec4 mapa(vec3 w){vec2 q=(w.xz-uCaja.xy)/uCaja.zw;return (q.x<0.||q.y<0.||q.x>1.||q.y>1.)?vec4(0.):textureLod(uMapa,q,0.);}
 const vec3 CALIDO=vec3(1.,.62,.27);

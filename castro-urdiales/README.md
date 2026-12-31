@@ -1,6 +1,6 @@
-# Castro Urdiales, del juguete al realismo
+# Ardora: pesca nocturna en Castro Urdiales
 
-Un pesquero entra de noche en el puerto de Castro Urdiales. Escena 3D con Three.js en siete capas (0 a 6), con los edificios reales del Catastro. No necesita compilación: es HTML y módulos de JavaScript.
+Juego 3D con Three.js: gobiernas un pesquero por el puerto de Castro Urdiales, desde fuera o desde la cabina, entre los edificios reales del Catastro. También incluye la escena original en siete capas, del juguete al cine. No necesita compilación: es HTML y módulos de JavaScript.
 
 Para verla en local hace falta un servidor (`python3 -m http.server`), porque los datos se cargan con `fetch`.
 
@@ -8,7 +8,11 @@ Para verla en local hace falta un servidor (`python3 -m http.server`), porque lo
 - `js/barco.js`, `js/mar.js`: el pesquero y las olas
 - `js/comun.js`: materiales y texturas por capa
 - `js/post.js`: cielo, lluvia, luz volumétrica, bloom y color
-- `js/main.js`: cámara, capas, comparación e interfaz
+- `js/juego.js`: física, choques, pesca, lonja y radar
+- `js/audio.js`: sonido sintetizado
+- `js/main.js`: cámaras, mandos, capas, comparación e interfaz
+
+Mandos: flechas o WASD, `V` cambia de vista, espacio toca la bocina, `Esc` pausa. En el móvil, timón y palanca en pantalla.
 
 Parámetros útiles: `?capa=3`, `?t=30` (segundo), `?fijo` (parado), `?franjas` (comparación), `?alto=900` (resolución).
 

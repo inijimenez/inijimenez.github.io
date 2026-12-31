@@ -33,11 +33,12 @@ const MODER = ['#d9d3c7', '#b98a6b', '#a8694f', '#e4ddcf', '#c7bfb2', '#c99e78']
 const TEJA = ['#a5502f', '#9a4a2b', '#b05c36', '#8c4630'].map(col);
 
 function villa(D) {
-  const W = new Malla(), R = new Malla(), info = [];
+  const losa = new Map(), info = [];                 // losetas de 170 m: solo se dibujan las que caben en la vista
   D.volumenes.forEach((q, i) => {
     const [bi, pl, zmin, zmed, gab, vx, vy, cc, hw, ring, holes] = q, r = azar(i + 1), sd = r();
     const b = D.edificios[bi], ano = b ? +b[2] || 0 : 0, h = 3.4 + (pl - 1) * 2.95 + .35;
     const k = (ano > 1962 ? MODER : FACH)[(r() * (ano > 1962 ? 6 : 12)) | 0].clone().multiplyScalar(.82 + r() * .2), kt = TEJA[(r() * 4) | 0];
+    const kl = `${Math.floor(ring[0] / 1700)},${Math.floor(ring[1] / 1700)}`; if (!losa.has(kl)) losa.set(kl, [new Malla(), new Malla()]); const [W, R] = losa.get(kl);
     const base = zmed, top = base + h, pend = .36; info.push({ bi, pl });
     const P = []; for (let j = 0; j < ring.length; j += 2) { const x = ring[j] / 10, y = ring[j + 1] / 10; P.push([x, y, x * vx + y * vy - cc]); }
     const alza = v => gab ? pend * Math.max(0, hw - Math.abs(v)) : 0;
@@ -67,9 +68,9 @@ function villa(D) {
     else tapa(P, H, pl > 1 && r() > .35 && ano < 1990 ? kt : col('#8b8278'));
   });
   const g = new THREE.Group();
-  const mw = new THREE.Mesh(W.geo(), std({ roughness: .9 }, { modo: 'muro', tex: 'plaster', media: [.433, .391, .336], esc: 3, moja: .86 }));
-  const mr = new THREE.Mesh(R.geo(), std({ roughness: .9 }, { modo: 'teja', tex: 'roof', media: [.305, .085, .027], esc: 3.2, moja: .78 }));
-  mw.name = mr.name = 'villa'; g.add(mw, mr); g.userData.info = info; return g;
+  const aw = std({ roughness: .9 }, { modo: 'muro', tex: 'plaster', media: [.433, .391, .336], esc: 3, moja: .86 }), ar = std({ roughness: .9 }, { modo: 'teja', tex: 'roof', media: [.305, .085, .027], esc: 3.2, moja: .78 });
+  for (const [W, R] of losa.values()) for (const m of [new THREE.Mesh(W.geo(), aw), new THREE.Mesh(R.geo(), ar)]) { m.name = 'villa'; g.add(m); }
+  g.userData.info = info; return g;
 }
 
 function terreno(D) {
@@ -163,7 +164,7 @@ function iglesia(D) {
 
 // Mapa cenital: R luz de farolas, G suelo/64, B cubiertas/64, A cercanía de costa.
 function mapaCenital(D, ter, farolas) {
-  const W = 1024, H = 768, [x0, z0, w, h] = U.uCaja.value.toArray(), X = x => (x - x0) / w * W, Y = z => (z - z0) / h * H;
+  const W = 1280, H = 1007, [x0, z0, w, h] = U.uCaja.value.toArray(), X = x => (x - x0) / w * W, Y = z => (z - z0) / h * H;
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return g; };
   const gr = v => { v = Math.max(0, Math.min(255, Math.round(v))); return `rgb(${v},${v},${v})`; };
   const g1 = mk(), { p, t } = ter; g1.lineWidth = 1;
@@ -218,7 +219,7 @@ export async function creaMundo(D, TJ) {
     let dx = p[b * 3] - x, dz = p[b * 3 + 2] - z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
     for (const sg of [1, -1]) { const X = x + sg * dz * 3.2, Z = z - sg * dx * 3.2, [y, c] = en(X, Z); if (y > 1.5 && c < y + 1) { F.push([X, y + 4.6, Z, 1]); ult = [x, z]; break; } }
   }
-  for (let x = -560; x < 25; x += 24) for (let z = -170; z < 480; z += 24) { const X = x + r() * 15, Z = z + r() * 15, [y, c] = en(X, Z); if (y > 3 && c < y + .8 && (X < -110 || Z > 45)) F.push([X, y + 4.8, Z, 0]); }
+  for (let x = -720; x < 25; x += 24) for (let z = -170; z < 800; z += 24) { const X = x + r() * 15, Z = z + r() * 15, [y, c] = en(X, Z); if (y > 3 && c < y + .8 && (X < -110 || Z > 45)) F.push([X, y + 4.8, Z, 0]); }
   U.uMapa.value = mapaCenital(D, ter.userData, F);
   const post = new THREE.InstancedMesh(pinta(new THREE.CylinderGeometry(.05, .09, 4.6, 5).translate(0, -2.35, 0), '#2c3230'), std({ roughness: .6 }, { foco: -1 }), F.length);
   F.forEach((f, i) => post.setMatrixAt(i, new THREE.Matrix4().setPosition(f[0], f[1], f[2]))); G.add(post);
@@ -237,14 +238,15 @@ export async function creaMundo(D, TJ) {
   const dentro = (x, z, q) => { let c = false; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > z) !== (q[j][1] > z) && x < (q[j][0] - q[i][0]) * (z - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) c = !c; return c; };
   const hull = new THREE.CylinderGeometry(1, .62, .95, 10, 1); { const a = hull.attributes.position; for (let i = 0; i < a.count; i++) { const z = a.getZ(i); a.setZ(i, z * 2.9 * (z < 0 ? 1.15 : .85)); if (z > .4) a.setX(i, a.getX(i) * 1.5); } hull.computeVertexNormals(); }
   const barca = mergeGeometries([pinta(hull, '#ffffff'), pinta(new THREE.BoxGeometry(1.1, .85, 1.5).translate(0, .85, -.3), '#e8e6df'), pinta(new THREE.BoxGeometry(1.14, .3, 1.1).translate(0, .95, -.3), '#1b2733')]);
-  const pos = []; for (let k = 0; k < 900 && pos.length < 74; k++) { const dd = pos.length < 40, x = dd ? -272 + r() * 146 : -125 + r() * 135, z = dd ? 91 + r() * 133 : 120 + r() * 130; if (dd ? !dentro(x, z, dar) : en(x, z)[0] > .1 || z < 118 + (x + 125) * .1) continue; if (en(x + 5, z)[0] > .1 || en(x - 5, z)[0] > .1 || en(x, z + 5)[0] > .1 || en(x, z - 5)[0] > .1) continue; if (pos.every(q => Math.hypot(q[0] - x, q[1] - z) > 7.5)) pos.push([x, z, .5 + r() * .5, .8 + r() * .7, r() * 6]); }
+  const canal = (x, z) => { const u = Math.max(0, Math.min(1, ((x + 60) * 130 + (z - 140) * 150) / 39400)); return Math.hypot(x + 60 - 130 * u, z - 140 - 150 * u); };   // paso libre hasta la lonja
+  const pos = []; for (let k = 0; k < 900 && pos.length < 74; k++) { const dd = pos.length < 40, x = dd ? -272 + r() * 146 : -125 + r() * 135, z = dd ? 91 + r() * 133 : 120 + r() * 130; if (dd ? !dentro(x, z, dar) : en(x, z)[0] > .1 || z < 118 + (x + 125) * .1) continue; if (en(x + 5, z)[0] > .1 || en(x - 5, z)[0] > .1 || en(x, z + 5)[0] > .1 || en(x, z - 5)[0] > .1) continue; if (canal(x, z) > 24 && pos.every(q => Math.hypot(q[0] - x, q[1] - z) > 7.5)) pos.push([x, z, .5 + r() * .5, .8 + r() * .7, r() * 6]); }
   const fl = new THREE.InstancedMesh(barca, std({ roughness: .5 }, { tex: 'paint', media: [.22, .194, .139], esc: 2, moja: .7, tinta: .2 }), pos.length), cb = ['#f1efe8', '#f1efe8', '#2f5f9e', '#b8352b', '#2f7d5b', '#e0b23c'];
   pos.forEach((q, i) => fl.setColorAt(i, col(cb[(r() * 6) | 0]))); fl.frustumCulled = false; G.add(fl);
   pos.forEach((q, i) => { if (i % 5 === 0) L.push({ p: [q[0], 2.6, q[1]], c: [1, .75, .45], r: .55, g: 1 }); });
   const luces = puntosLuz(L); G.add(luces);
   const M = new THREE.Matrix4(), E = new THREE.Euler(), qn = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
   return {
-    grupo: G, villa: vil, info: vil.userData.info, farolas: F.length,
+    grupo: G, villa: vil, info: vil.userData.info, farolas: F.length, fondeados: pos, suelo: en, mapa0: m0, ter: ter.userData, D,
     mueve(t, olas) { pos.forEach((q, i) => { const c = olas > .5 ? 1 : 0; E.set(Math.sin(t * 1.1 + q[4]) * .05 * c, q[2] + Math.sin(t * .2 + q[4]) * .1 * c, Math.sin(t * 1.5 + q[4] * 2) * .08 * c); M.compose(v.set(q[0], .28 + Math.sin(t * 1.3 + q[4]) * .16 * c, q[1]), qn.setFromEuler(E), s.setScalar(q[3])); fl.setMatrixAt(i, M); }); fl.instanceMatrix.needsUpdate = true; },
   };
 }
